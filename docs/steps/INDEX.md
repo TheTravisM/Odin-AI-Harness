@@ -14,43 +14,46 @@ Next step = first unchecked box.
 - [ ] [07 Collapsible sidebar](07-collapsible-sidebar.md)
 - [ ] [08 Shared UI wrappers](08-shared-ui-wrappers.md)
 - [ ] [09 Brand and icons](09-brand-and-icons.md)
+- [ ] [10 Sidebar navigation and status](10-sidebar-navigation-and-status.md)
+- [ ] [11 Scenery background](11-scenery-background.md)
 
 ## Chat core
-- [ ] [10 Mock chat adapter](10-mock-chat-adapter.md)
-- [ ] [11 Runtime and plain thread](11-runtime-and-plain-thread.md)
-- [ ] [12 Composer](12-composer.md)
-- [ ] [13 Message styling](13-message-styling.md)
-- [ ] [14 Scrolling](14-scrolling.md)
+- [ ] [12 Mock chat adapter](12-mock-chat-adapter.md)
+- [ ] [13 Runtime and plain thread](13-runtime-and-plain-thread.md)
+- [ ] [14 Composer](14-composer.md)
+- [ ] [15 Message styling](15-message-styling.md)
+- [ ] [16 Scrolling](16-scrolling.md)
 
 ## Rich content
-- [ ] [15 Markdown](15-markdown.md)
-- [ ] [16 Code blocks](16-code-blocks.md)
-- [ ] [17 Message actions](17-message-actions.md)
-- [ ] [18 Errors and slow replies](18-errors-and-slow-replies.md)
+- [ ] [17 Markdown](17-markdown.md)
+- [ ] [18 Code blocks](18-code-blocks.md)
+- [ ] [19 Message actions](19-message-actions.md)
+- [ ] [20 Errors and slow replies](20-errors-and-slow-replies.md)
 
 ## Conversations
-- [ ] [19 Saved conversations](19-saved-conversations.md)
-- [ ] [20 Thread list sidebar](20-thread-list-sidebar.md)
-- [ ] [21 Empty state and suggestions](21-empty-state-and-suggestions.md)
+- [ ] [21 Saved conversations](21-saved-conversations.md)
+- [ ] [22 Thread list sidebar](22-thread-list-sidebar.md)
+- [ ] [23 Saved (starred) conversations](23-saved-starred-conversations.md)
+- [ ] [24 Empty state and suggestions](24-empty-state-and-suggestions.md)
 
 ## Agent behavior
-- [ ] [22 Tool-call trace](22-tool-call-trace.md)
-- [ ] [23 Approve or reject](23-approve-or-reject.md)
+- [ ] [25 Tool-call trace](25-tool-call-trace.md)
+- [ ] [26 Approve or reject](26-approve-or-reject.md)
 
 ## Polish
-- [ ] [24 Motion polish](24-motion-polish.md)
-- [ ] [25 Responsive pass](25-responsive-pass.md)
+- [ ] [27 Motion polish](27-motion-polish.md)
+- [ ] [28 Responsive pass](28-responsive-pass.md)
 
 ## Quality
-- [ ] [26 Accessibility pass](26-accessibility-pass.md)
-- [ ] [27 End-to-end tests](27-end-to-end-tests.md)
-- [ ] [28 Performance](28-performance.md)
+- [ ] [29 Accessibility pass](29-accessibility-pass.md)
+- [ ] [30 End-to-end tests](30-end-to-end-tests.md)
+- [ ] [31 Performance](31-performance.md)
 
 ## Real API
-- [ ] [29 API route and adapter](29-api-route-and-adapter.md)
+- [ ] [32 API route and adapter](32-api-route-and-adapter.md)
 
 ## Ship
-- [ ] [30 Deploy to Vercel](30-deploy-to-vercel.md)
-- [ ] [31 CI](31-ci.md)
-- [ ] [32 README and demo script](32-readme-and-demo-script.md)
-- [ ] [33 Final review](33-final-review.md)
+- [ ] [33 Deploy to Vercel](33-deploy-to-vercel.md)
+- [ ] [34 CI](34-ci.md)
+- [ ] [35 README and demo script](35-readme-and-demo-script.md)
+- [ ] [36 Final review](36-final-review.md)
