@@ -4,6 +4,43 @@ import { attachmentAdapter } from '../../services/chatAdapter'
 import { ChatPanel } from './ChatPanel'
 import styles from './ChatPanel.module.css'
 
+// jsdom has no layout engine: scrollHeight/clientHeight are always 0, so the
+// auto-scroll controller treats the viewport as pinned to the bottom no
+// matter what. Stubbing the metrics (plus scrollTo) makes the follow logic
+// testable; the stub clamps scrollTo to the fake scroll range and records
+// every call.
+function stubViewportMetrics(
+  viewport: HTMLElement,
+  initial: { scrollHeight: number; clientHeight: number; scrollTop: number },
+) {
+  const metrics = { ...initial }
+  const scrollCalls: Array<number | ScrollToOptions> = []
+  Object.defineProperty(viewport, 'scrollHeight', {
+    configurable: true,
+    get: () => metrics.scrollHeight,
+  })
+  Object.defineProperty(viewport, 'clientHeight', {
+    configurable: true,
+    get: () => metrics.clientHeight,
+  })
+  Object.defineProperty(viewport, 'scrollTop', {
+    configurable: true,
+    get: () => metrics.scrollTop,
+    set: (value: number) => {
+      metrics.scrollTop = value
+    },
+  })
+  viewport.scrollTo = function (options?: number | ScrollToOptions) {
+    scrollCalls.push(options ?? 0)
+    const top = typeof options === 'number' ? options : (options?.top ?? 0)
+    metrics.scrollTop = Math.min(
+      Math.max(top, 0),
+      metrics.scrollHeight - metrics.clientHeight,
+    )
+  }
+  return { metrics, scrollCalls }
+}
+
 describe('ChatPanel', () => {
   it('shows the empty hint and composer before the first message', () => {
     render(<ChatPanel />)
@@ -123,6 +160,71 @@ describe('ChatPanel', () => {
     })
     fireEvent.dragLeave(dropzone)
     expect(dropzone).not.toHaveAttribute('data-dragging')
+  })
+
+  it('reveals a scroll-to-bottom button when the user scrolls up', async () => {
+    const { container } = render(<ChatPanel />)
+    const viewport = container.querySelector<HTMLElement>(`.${styles.viewport}`)
+    if (!viewport) throw new Error('viewport not rendered')
+    const { metrics } = stubViewportMetrics(viewport, {
+      scrollHeight: 2400,
+      clientHeight: 400,
+      scrollTop: 2000,
+    })
+    // Pinned to the bottom: the primitive disables itself (the CSS fades
+    // the button out, so it never floats over the newest message).
+    const button = screen.getByRole('button', { name: 'Scroll to bottom' })
+    fireEvent.scroll(viewport)
+    expect(button).toBeDisabled()
+    // Scrolled up: it becomes clickable.
+    metrics.scrollTop = 800
+    fireEvent.scroll(viewport)
+    await waitFor(() => {
+      expect(button).toBeEnabled()
+    })
+    // Clicking jumps back to the bottom, where it disables itself again.
+    fireEvent.click(button)
+    await waitFor(() => {
+      expect(button).toBeDisabled()
+    })
+    expect(metrics.scrollTop).toBe(2000)
+  })
+
+  it('does not fight the user scroll during a stream', async () => {
+    const { container } = render(<ChatPanel />)
+    const viewport = container.querySelector<HTMLElement>(`.${styles.viewport}`)
+    if (!viewport) throw new Error('viewport not rendered')
+    // The `long` scenario streams ~120 words — long enough to keep tokens
+    // arriving while the user is scrolled away.
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'long' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    await waitFor(() => {
+      expect(screen.getByText(/Imagine a fjord/)).toBeInTheDocument()
+    })
+    // Stub a 2400px-tall thread pinned to its bottom edge…
+    const { metrics, scrollCalls } = stubViewportMetrics(viewport, {
+      scrollHeight: 2400,
+      clientHeight: 400,
+      scrollTop: 2000,
+    })
+    fireEvent.scroll(viewport)
+    // …then have the user scroll up while content grows around them. The
+    // controller must drop follow mode instead of yanking back to the
+    // bottom.
+    metrics.scrollTop = 800
+    metrics.scrollHeight = 3000
+    fireEvent.scroll(viewport)
+    const callsAfterScrollUp = scrollCalls.length
+    // Let the remaining tokens stream in…
+    await waitFor(() => {
+      expect(screen.getByText(/ridge at a time/)).toBeInTheDocument()
+    })
+    // …and confirm the viewport stayed put: no scroll was issued and the
+    // position was never overridden.
+    expect(scrollCalls.length).toBe(callsAfterScrollUp)
+    expect(metrics.scrollTop).toBe(800)
   })
 
   it('halts the stream when Stop is clicked mid-run', async () => {

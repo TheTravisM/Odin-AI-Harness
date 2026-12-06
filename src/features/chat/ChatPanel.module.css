@@ -16,11 +16,62 @@
   min-height: 0;
 }
 
+/* Positioning context for the floating ScrollToBottom button (step 16).
+   The button must not live inside the scroll container, or it would
+   scroll away with the content. */
+.threadArea {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
 .viewport {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   padding-block: var(--space-md);
+}
+
+/* Floating jump-to-bottom button. The primitive stays mounted and only
+   disables itself while the viewport is pinned to the bottom, so CSS
+   handles visibility: the disabled state fades out (opacity transition,
+   DESIGN.md motion — reduced motion is neutered globally by base.css). */
+.scrollToBottom {
+  position: absolute;
+  bottom: var(--space-md);
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
+    border-color var(--duration-normal) var(--ease-out),
+    color var(--duration-normal) var(--ease-out);
+}
+
+.scrollToBottom:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.scrollToBottom:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+.scrollToBottom:disabled {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .emptyHint {

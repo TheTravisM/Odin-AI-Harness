@@ -7,7 +7,7 @@ import {
   ThreadPrimitive,
   useLocalRuntime,
 } from '@assistant-ui/react'
-import { UserRound, Paperclip, Send, Square } from 'lucide-react'
+import { ArrowDown, UserRound, Paperclip, Send, Square } from 'lucide-react'
 import { Logo } from '../../components/brand/Logo'
 import { attachmentAdapter, chatAdapter } from '../../services/chatAdapter'
 import styles from './ChatPanel.module.css'
@@ -90,19 +90,38 @@ export function ChatPanel() {
     <AssistantRuntimeProvider runtime={runtime}>
       <div className={styles.panel}>
         <ThreadPrimitive.Root className={styles.thread}>
-          <ThreadPrimitive.Viewport className={styles.viewport}>
-            <AuiIf condition={(s) => s.thread.isEmpty}>
-              <p className={styles.emptyHint}>Ask Odin something…</p>
-            </AuiIf>
-            {/* Children render-fn form (the components form is deprecated):
-                role picks the layout; content updates flow through the
-                primitives inside each message component. */}
-            <ThreadPrimitive.Messages>
-              {({ message }) =>
-                message.role === 'user' ? <UserMessage /> : <AssistantMessage />
-              }
-            </ThreadPrimitive.Messages>
-          </ThreadPrimitive.Viewport>
+          {/* Step 16: the wrapper is the positioning context. The button
+              sits outside the scrolling viewport so it floats instead of
+              scrolling away with the content. */}
+          <div className={styles.threadArea}>
+            <ThreadPrimitive.Viewport className={styles.viewport}>
+              <AuiIf condition={(s) => s.thread.isEmpty}>
+                <p className={styles.emptyHint}>Ask Odin something…</p>
+              </AuiIf>
+              {/* Children render-fn form (the components form is deprecated):
+                  role picks the layout; content updates flow through the
+                  primitives inside each message component. */}
+              <ThreadPrimitive.Messages>
+                {({ message }) =>
+                  message.role === 'user' ? <UserMessage /> : <AssistantMessage />
+                }
+              </ThreadPrimitive.Messages>
+            </ThreadPrimitive.Viewport>
+            {/* ScrollToBottom stays mounted but disables itself (and the
+                CSS fades it out) while the viewport is pinned to the
+                bottom; it appears once the user scrolls up and jumps back
+                down on click. Auto-scroll is the viewport default, and its
+                follow controller drops following as soon as the user
+                scrolls away — streaming never overrides an upward scroll. */}
+            <ThreadPrimitive.ScrollToBottom
+              className={styles.scrollToBottom}
+              aria-label="Scroll to bottom"
+              title="Scroll to bottom"
+              behavior="smooth"
+            >
+              <ArrowDown aria-hidden="true" size={16} />
+            </ThreadPrimitive.ScrollToBottom>
+          </div>
           <AuiIf condition={(s) => s.thread.isRunning}>
             <FocusComposerOnRun inputRef={inputRef} />
           </AuiIf>

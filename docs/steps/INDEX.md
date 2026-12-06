@@ -22,7 +22,7 @@ Next step = first unchecked box.
 - [x] [13 Runtime and plain thread](13-runtime-and-plain-thread.md)
 - [x] [14 Composer](14-composer.md)
 - [x] [15 Message styling](15-message-styling.md)
-- [ ] [16 Scrolling](16-scrolling.md)
+- [x] [16 Scrolling](16-scrolling.md)
 
 ## Rich content
 - [ ] [17 Markdown](17-markdown.md)
