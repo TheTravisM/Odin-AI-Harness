@@ -1,0 +1,43 @@
+/* Body styles for the Settings and About dialogs (step 10). */
+.themeGroup {
+  display: flex;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--space-xs);
+  padding: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.themeOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.currentMode {
+  margin: var(--space-md) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.section {
+  margin: var(--space-sm) 0 var(--space-2xs);
+  font-size: var(--text-sm);
+  color: var(--color-accent-strong);
+}
+
+.credits {
+  margin: 0 0 var(--space-sm);
+  padding-left: var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}

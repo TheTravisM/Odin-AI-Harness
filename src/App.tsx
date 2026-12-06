@@ -4,6 +4,7 @@ import { PanelLeft } from 'lucide-react'
 import { Logo } from './components/brand/Logo'
 import { IconButton } from './components/ui/IconButton'
 import SidebarDrawer from './features/sidebar/SidebarDrawer'
+import SidebarNav, { type NavId } from './features/sidebar/SidebarNav'
 import { useMotionTransition } from './components/ui/motion'
 import { getSidebarCollapsedWidthPx, getSidebarWidthPx } from './features/sidebar/sidebarWidth'
 import { useSidebarStore } from './features/sidebar/sidebarStore'
@@ -19,6 +20,10 @@ function App() {
   const collapsed = useSidebarStore((state) => state.collapsed)
   const toggleCollapsed = useSidebarStore((state) => state.toggleCollapsed)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  // Nav selection doubles as the main view: History/Saved swap the chat
+  // column for placeholder panels until their real views land.
+  const [activeNav, setActiveNav] = useState<NavId>('new-chat')
+  const view = activeNav === 'history' || activeNav === 'saved' ? activeNav : 'chat'
   const sidebarTransition = useMotionTransition()
   // Widths come from rem tokens; re-read them on resize so zoom or a changed
   // root font-size keeps the animated collapse in sync.
@@ -87,8 +92,14 @@ function App() {
             <h1 className={styles.wordmark}>Odin</h1>
           </header>
           {/* Sidebar region: the drawer mirrors it on phones; the thread list
-              lands in step 20. */}
-          <aside id="sidebar" className={styles.sidebar} aria-label="Sidebar" />
+              lands in step 22. */}
+          <aside id="sidebar" className={styles.sidebar} aria-label="Sidebar">
+            <SidebarNav active={activeNav} onSelect={setActiveNav} />
+          </aside>
+          <div className={styles.status}>
+            <span className={styles.statusDot} aria-hidden="true" />
+            <span className={styles.statusText}>Mock mode</span>
+          </div>
         </motion.div>
         <main id="main-content" className={styles.main}>
           <div className={styles.mainTop}>
@@ -107,9 +118,20 @@ function App() {
             <ThemeToggle />
           </div>
           <div className={styles.chatColumn}>
-            <div className={styles.thread} />
-            {/* Composer zone reserved at the bottom; the composer lands in step 12. */}
-            <div className={styles.composerZone} />
+            {view === 'chat' ? (
+              <>
+                <div className={styles.thread} />
+                {/* Composer zone reserved at the bottom; the composer lands in step 12. */}
+                <div className={styles.composerZone} />
+              </>
+            ) : (
+              <div className={styles.placeholder}>
+                <h2 className={styles.placeholderTitle}>
+                  {view === 'history' ? 'History' : 'Saved'}
+                </h2>
+                <p className={styles.placeholderText}>This panel is a placeholder for now.</p>
+              </div>
+            )}
           </div>
         </main>
       </div>

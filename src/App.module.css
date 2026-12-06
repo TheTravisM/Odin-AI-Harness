@@ -89,6 +89,58 @@
   border-right: 1px solid var(--color-border);
 }
 
+/* Status line pinned to the bottom of the sidebar column (DESIGN.md): green
+   dot plus the connection mode. Hides in the collapsed rail like the header
+   because the text cannot fit the narrow strip. */
+.status {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-sidebar);
+  border-right: 1px solid var(--color-border);
+}
+
+.navColumn[data-collapsed] .status {
+  visibility: hidden;
+}
+
+.statusDot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-status-online);
+}
+
+.statusText {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Placeholder panels for History/Saved until their real views land. */
+.placeholder {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  text-align: center;
+}
+
+.placeholderTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  color: var(--color-accent-strong);
+}
+
+.placeholderText {
+  color: var(--color-text-muted);
+}
+
 /* Top-right of the main region: the sidebar toggle (desktop), the drawer
    trigger (phones), and the theme pill (DESIGN.md). */
 .mainTop {

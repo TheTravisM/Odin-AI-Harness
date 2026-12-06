@@ -43,6 +43,21 @@ describe('App', () => {
     expect(document.getElementById('main-content')).toBeInTheDocument()
   })
 
+  it('shows the mock-mode status line in the sidebar', () => {
+    render(<App />)
+    expect(screen.getByText('Mock mode')).toBeInTheDocument()
+  })
+
+  it('swaps the main view for a placeholder when History is selected', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'History' }))
+    expect(screen.getByRole('heading', { name: 'History' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'History' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+  })
+
   it('exposes the sidebar toggle as a disclosure control', () => {
     render(<App />)
     const toggle = screen.getByRole('button', { name: 'Toggle sidebar' })

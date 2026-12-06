@@ -1,0 +1,84 @@
+/* Sidebar nav (DESIGN.md): mint pill on the active item, hairline diamond
+   dividers framing the list. The collapsed rail hides the labels visually
+   (kept for the accessible name) and centers the icons. */
+.navBlock {
+  display: flex;
+  flex-direction: column;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) var(--space-xs);
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: color-mix(in oklch, var(--color-accent) 10%, transparent);
+}
+
+.itemActive {
+  background: var(--color-accent-soft);
+  color: var(--color-on-accent-soft);
+  font-weight: 500;
+}
+
+.label {
+  min-width: 0;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-lg);
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-divider);
+}
+
+.diamond {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--color-divider);
+  transform: rotate(45deg);
+}
+
+[data-collapsed] .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-collapsed] .item {
+  justify-content: center;
+  gap: 0;
+  padding-inline: 0;
+}

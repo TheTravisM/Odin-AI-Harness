@@ -1,0 +1,76 @@
+import { useState } from 'react'
+import { History, Info, MessageCircle, Settings, Star } from 'lucide-react'
+import AboutDialog from './AboutDialog'
+import SettingsDialog from './SettingsDialog'
+import styles from './SidebarNav.module.css'
+
+export type NavId = 'new-chat' | 'history' | 'saved' | 'settings' | 'about'
+
+const ITEMS = [
+  { id: 'new-chat', label: 'New Chat', Icon: MessageCircle },
+  { id: 'history', label: 'History', Icon: History },
+  { id: 'saved', label: 'Saved', Icon: Star },
+  { id: 'settings', label: 'Settings', Icon: Settings },
+  { id: 'about', label: 'About', Icon: Info },
+] as const
+
+interface SidebarNavProps {
+  active: NavId
+  onSelect: (id: NavId) => void
+}
+
+// Nav list from DESIGN.md: diamond dividers frame the list, the active item
+// gets the mint pill. Settings and About open dialogs instead of changing
+// the view, so they never reach onSelect.
+export default function SidebarNav({ active, onSelect }: SidebarNavProps) {
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
+
+  const handleClick = (id: NavId) => {
+    if (id === 'settings') {
+      setSettingsOpen(true)
+      return
+    }
+    if (id === 'about') {
+      setAboutOpen(true)
+      return
+    }
+    onSelect(id)
+  }
+
+  return (
+    <div className={styles.navBlock}>
+      <DiamondDivider />
+      <nav aria-label="Primary">
+        <ul className={styles.list}>
+          {ITEMS.map(({ id, label, Icon }) => (
+            <li key={id}>
+              <button
+                type="button"
+                className={active === id ? `${styles.item} ${styles.itemActive}` : styles.item}
+                aria-current={active === id ? 'page' : undefined}
+                onClick={() => handleClick(id)}
+              >
+                <Icon aria-hidden="true" size={18} strokeWidth={1.5} />
+                <span className={styles.label}>{label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <DiamondDivider />
+      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
+      <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
+    </div>
+  )
+}
+
+// Hairline with a small diamond in the middle (DESIGN.md); decorative, so
+// hidden from assistive tech.
+function DiamondDivider() {
+  return (
+    <div className={styles.divider} aria-hidden="true">
+      <span className={styles.diamond} />
+    </div>
+  )
+}
