@@ -8,6 +8,20 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      /* Apply the saved theme before first paint so the wrong scheme never
+         flashes. Mirrors the zustand persist storage written by
+         src/features/theme/themeStore.ts. */
+      try {
+        const stored = JSON.parse(localStorage.getItem('odin-ai-theme'))
+        const theme = stored && stored.state && stored.state.theme
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.style.colorScheme = theme
+        }
+      } catch {
+        /* No saved theme or storage unavailable: tokens.css defaults to system. */
+      }
+    </script>
     <title>Odin AI</title>
   </head>
   <body>
