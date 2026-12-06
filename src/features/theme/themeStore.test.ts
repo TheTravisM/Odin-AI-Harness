@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { THEME_STORAGE_KEY, applyTheme, nextTheme, useThemeStore } from './themeStore'
+import { THEME_STORAGE_KEY, applyTheme, useThemeStore } from './themeStore'
 
 describe('theme store', () => {
   beforeEach(() => {
@@ -11,17 +11,9 @@ describe('theme store', () => {
     expect(useThemeStore.getState().theme).toBe('system')
   })
 
-  it('cycles system -> light -> dark -> system', () => {
-    expect(nextTheme('system')).toBe('light')
-    expect(nextTheme('light')).toBe('dark')
-    expect(nextTheme('dark')).toBe('system')
-  })
-
-  it('updates the theme through setTheme and cycleTheme', () => {
+  it('updates the theme through setTheme', () => {
     useThemeStore.getState().setTheme('dark')
     expect(useThemeStore.getState().theme).toBe('dark')
-    useThemeStore.getState().cycleTheme()
-    expect(useThemeStore.getState().theme).toBe('system')
   })
 
   it('persists the theme in the shape the anti-flash script reads', () => {

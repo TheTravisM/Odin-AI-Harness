@@ -1,43 +1,67 @@
-import { Moon, Sun } from 'lucide-react'
-import { useEffect } from 'react'
-import { nextTheme, useThemeStore, type Theme } from './themeStore'
-import { usePrefersDark } from './usePrefersDark'
+import { DropdownMenu } from 'radix-ui'
+import { Check, ChevronDown, Moon, Monitor, Sun } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useThemeStore, type Theme } from './themeStore'
 import styles from './ThemeToggle.module.css'
 
-const LABELS: Record<Theme, string> = { system: 'system', light: 'light', dark: 'dark' }
+const ICONS: Record<Theme, typeof Sun> = { system: Monitor, light: Sun, dark: Moon }
+
+const OPTIONS: Array<{ value: Theme; label: string }> = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+]
 
 export default function ThemeToggle() {
   const theme = useThemeStore((state) => state.theme)
-  const cycleTheme = useThemeStore((state) => state.cycleTheme)
-  const prefersDark = usePrefersDark()
+  const setTheme = useThemeStore((state) => state.setTheme)
+  const [open, setOpen] = useState(false)
 
+  // Ctrl/Cmd+J opens the theme menu (replaces the old cycle shortcut).
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'j') {
         event.preventDefault()
-        cycleTheme()
+        setOpen((value) => !value)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [cycleTheme])
+  }, [])
 
-  // The icon mirrors the resolved scheme, so it follows the OS while
-  // "system" is selected.
-  const resolved: 'light' | 'dark' =
-    theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme
-  const Icon = resolved === 'light' ? Sun : Moon
-  const description = theme === 'system' ? `system, currently ${resolved}` : LABELS[theme]
+  const Icon = ICONS[theme]
 
   return (
-    <button
-      type="button"
-      className={styles.toggle}
-      onClick={cycleTheme}
-      aria-label={`Theme: ${description}. Switch to ${LABELS[nextTheme(theme)]}`}
-      title="Cycle theme (Ctrl+J or Cmd+J)"
-    >
-      <Icon aria-hidden="true" size={20} />
-    </button>
+    <DropdownMenu.Root open={open} onOpenChange={setOpen}>
+      <DropdownMenu.Trigger
+        type="button"
+        className={styles.toggle}
+        aria-label={`Theme: ${theme}`}
+        title="Change theme (Ctrl+J or Cmd+J)"
+      >
+        <Icon aria-hidden="true" size={18} />
+        <ChevronDown aria-hidden="true" size={14} />
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className={styles.menu} align="end" sideOffset={8}>
+          <DropdownMenu.RadioGroup
+            value={theme}
+            onValueChange={(value) => {
+              const option = OPTIONS.find((entry) => entry.value === value)
+              if (option) setTheme(option.value)
+            }}
+          >
+            {OPTIONS.map(({ value, label }) => (
+              <DropdownMenu.RadioItem key={value} value={value} className={styles.item}>
+                <DropdownMenu.ItemIndicator className={styles.indicator}>
+                  <Check aria-hidden="true" size={14} />
+                </DropdownMenu.ItemIndicator>
+                {label}
+              </DropdownMenu.RadioItem>
+            ))}
+          </DropdownMenu.RadioGroup>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
   )
 }

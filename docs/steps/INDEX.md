@@ -9,7 +9,7 @@ Next step = first unchecked box.
 
 ## Foundation
 - [x] [04 Design tokens and base styles](04-design-tokens-and-base-styles.md)
-- [ ] [05 Theme switcher](05-theme-switcher.md)
+- [x] [05 Theme switcher](05-theme-switcher.md)
 - [ ] [06 App shell layout](06-app-shell-layout.md)
 - [ ] [07 Collapsible sidebar](07-collapsible-sidebar.md)
 - [ ] [08 Shared UI wrappers](08-shared-ui-wrappers.md)

@@ -7,28 +7,16 @@ export type Theme = 'system' | 'light' | 'dark'
 // { state: { theme }, version } shape that zustand persist writes.
 export const THEME_STORAGE_KEY = 'odin-ai-theme'
 
-const NEXT_THEME: Record<Theme, Theme> = {
-  system: 'light',
-  light: 'dark',
-  dark: 'system',
-}
-
-export function nextTheme(theme: Theme): Theme {
-  return NEXT_THEME[theme]
-}
-
 interface ThemeState {
   theme: Theme
   setTheme: (theme: Theme) => void
-  cycleTheme: () => void
 }
 
 export const useThemeStore = create<ThemeState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       theme: 'system',
       setTheme: (theme) => set({ theme }),
-      cycleTheme: () => set({ theme: nextTheme(get().theme) }),
     }),
     {
       name: THEME_STORAGE_KEY,
