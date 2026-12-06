@@ -1,6 +1,7 @@
 import { Dialog } from 'radix-ui'
 import { Menu, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
+import { PineScenery } from '../../app/Scenery'
 import { IconButton } from '../../components/ui/IconButton'
 import { useMotionTransition } from '../../components/ui/motion'
 import styles from './SidebarDrawer.module.css'
@@ -55,6 +56,9 @@ export default function SidebarDrawer({ open, onOpenChange }: SidebarDrawerProps
                     </IconButton>
                   </Dialog.Close>
                 </div>
+                {/* Faded pines at the drawer bottom keep phones consistent
+                    with the sidebar column (DESIGN.md). */}
+                <PineScenery />
                 {/* Nav items land in step 10. */}
               </motion.div>
             </Dialog.Content>

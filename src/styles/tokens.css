@@ -34,6 +34,10 @@
     /* Scrim dimming the page behind the mobile sidebar drawer; shares the
        shadow hue family so both read as the same "deep mist". */
     --color-overlay: light-dark(oklch(25% 0.02 255 / 0.35), oklch(10% 0.02 255 / 0.6));
+    /* Decorative scenery silhouettes (mountains, pines). Low opacity and
+       pointer-events: none, so text-contrast rules do not apply; the dark
+       value dims the mist per DESIGN.md. */
+    --color-scenery: light-dark(oklch(76% 0.025 210), oklch(34% 0.03 210));
 
     /* Spacing (4px base) */
     --space-2xs: 0.25rem;

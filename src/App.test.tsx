@@ -48,6 +48,14 @@ describe('App', () => {
     expect(screen.getByText('Mock mode')).toBeInTheDocument()
   })
 
+  it('mounts the scenery layers behind the shell content', () => {
+    const { container } = render(<App />)
+    // Two decorative svg layers: mountains in main, pines in the nav column.
+    const svgs = container.querySelectorAll('svg[aria-hidden="true"]')
+    expect(svgs.length).toBeGreaterThanOrEqual(2)
+    expect(document.getElementById('main-content')?.querySelector('svg')).not.toBeNull()
+  })
+
   it('swaps the main view for a placeholder when History is selected', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'History' }))

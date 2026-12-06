@@ -15,7 +15,7 @@ Next step = first unchecked box.
 - [x] [08 Shared UI wrappers](08-shared-ui-wrappers.md)
 - [x] [09 Brand and icons](09-brand-and-icons.md)
 - [x] [10 Sidebar navigation and status](10-sidebar-navigation-and-status.md)
-- [ ] [11 Scenery background](11-scenery-background.md)
+- [x] [11 Scenery background](11-scenery-background.md)
 
 ## Chat core
 - [ ] [12 Mock chat adapter](12-mock-chat-adapter.md)

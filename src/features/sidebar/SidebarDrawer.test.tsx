@@ -17,6 +17,15 @@ describe('SidebarDrawer', () => {
     expect(await screen.findByRole('dialog', { name: 'Sidebar' })).toBeInTheDocument()
   })
 
+  it('shows the pine scenery at the drawer bottom', async () => {
+    const user = userEvent.setup()
+    render(<DrawerHarness />)
+    await user.click(screen.getByRole('button', { name: 'Open sidebar' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Sidebar' })
+    const scenery = dialog.querySelector('svg[aria-hidden="true"]')
+    expect(scenery).not.toBeNull()
+  })
+
   it('moves focus into the drawer when it opens', async () => {
     const user = userEvent.setup()
     render(<DrawerHarness />)

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { PanelLeft } from 'lucide-react'
+import { MountainScenery, PineScenery } from './app/Scenery'
 import { Logo } from './components/brand/Logo'
 import { IconButton } from './components/ui/IconButton'
 import SidebarDrawer from './features/sidebar/SidebarDrawer'
@@ -87,6 +88,9 @@ function App() {
           transition={sidebarTransition}
           inert={collapsed}
         >
+          {/* Faded pine forest at the column bottom (DESIGN.md); paints
+              behind the status line without touching its contrast. */}
+          <PineScenery />
           <header className={styles.header}>
             <Logo />
             <h1 className={styles.wordmark}>Odin</h1>
@@ -102,6 +106,8 @@ function App() {
           </div>
         </motion.div>
         <main id="main-content" className={styles.main}>
+          {/* Misty mountains behind the whole main area (DESIGN.md). */}
+          <MountainScenery />
           <div className={styles.mainTop}>
             <IconButton
               variant="bordered"

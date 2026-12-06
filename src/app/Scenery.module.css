@@ -1,0 +1,37 @@
+/* Scenery layers (step 11, DESIGN.md). z-index: -1 paints them above the
+   column background and below every in-flow child, so text contrast never
+   changes; App.module.css gives the parents isolation: isolate so the
+   negative layer cannot escape the card. The drift is disabled for
+   reduced motion by the global rule in base.css. */
+
+.mountains {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  width: 100%;
+  height: 70%;
+  color: var(--color-scenery);
+  opacity: 0.5;
+  pointer-events: none;
+  /* Soft edges: the layer fades into the mist at top and bottom. */
+  mask-image: linear-gradient(to bottom, transparent, black 40%, black 82%, transparent);
+  animation: scenery-drift 120s ease-in-out infinite alternate;
+}
+
+.pines {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  width: 100%;
+  height: 10rem;
+  color: var(--color-scenery);
+  opacity: 0.45;
+  pointer-events: none;
+  mask-image: linear-gradient(to top, black 45%, transparent);
+}
+
+@keyframes scenery-drift {
+  to {
+    transform: translateX(-3%);
+  }
+}

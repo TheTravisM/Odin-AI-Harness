@@ -28,10 +28,18 @@
    min-content size. */
 .navColumn {
   grid-area: nav;
+  position: relative;
+  /* Stacking context so the scenery layer's z-index: -1 stays inside the
+     column instead of falling behind the page background. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
+  /* One continuous background and edge for the whole column; the scenery
+     layer paints above this and below the header/nav/status content. */
+  background: var(--color-sidebar);
+  border-right: 1px solid var(--color-border);
 }
 
 /* Visible only when focused; the first tab stop on the page. */
@@ -53,7 +61,7 @@
 }
 
 /* The wordmark belongs to the sidebar column (DESIGN.md); the logo mark
-   lands above it in step 09. The border-right continues the sidebar edge. */
+   sits above it. The column's border-right (.navColumn) is the edge. */
 /* Mark above the wordmark, centered in the column (DESIGN.md); the collapsed
    rail hides the whole header via [data-collapsed]. */
 .header {
@@ -63,13 +71,17 @@
   align-items: center;
   gap: var(--space-2xs);
   padding: var(--space-lg) var(--space-lg) var(--space-sm);
-  background: var(--color-sidebar);
-  border-right: 1px solid var(--color-border);
 }
 
 /* Collapsed rail: the wordmark cannot fit the narrow strip, so it hides and
    the aside (empty until step 10's icon nav) fills the rail. */
 .navColumn[data-collapsed] .header {
+  visibility: hidden;
+}
+
+/* The 3rem rail is too narrow for the forest, so the pines (the only direct
+   svg child) hide with the header and status. */
+.navColumn[data-collapsed] > svg {
   visibility: hidden;
 }
 
@@ -85,8 +97,6 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  background: var(--color-sidebar);
-  border-right: 1px solid var(--color-border);
 }
 
 /* Status line pinned to the bottom of the sidebar column (DESIGN.md): green
@@ -98,8 +108,6 @@
   align-items: center;
   gap: var(--space-xs);
   padding: var(--space-md) var(--space-lg);
-  background: var(--color-sidebar);
-  border-right: 1px solid var(--color-border);
 }
 
 .navColumn[data-collapsed] .status {
@@ -159,6 +167,10 @@
 .main {
   grid-area: main;
   container: chat / inline-size;
+  /* Stacking context for the scenery layer (z-index: -1) behind the
+     theme pill, chat column, and placeholder panels. */
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-width: 0;
