@@ -3,9 +3,9 @@ import { render, screen } from '@testing-library/react'
 import App from './App'
 
 describe('App', () => {
-  it('renders the Odin AI heading', () => {
+  it('renders the Odin heading', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { name: 'Odin AI' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Odin' })).toBeInTheDocument()
   })
 
   it('provides the shell landmarks', () => {

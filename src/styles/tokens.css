@@ -7,20 +7,30 @@
   :root {
     color-scheme: light dark;
 
-    /* Color: cool slate neutrals ("fjord"), ice blue accent, muted gold secondary.
-       Text pairs meet 4.5:1; --color-ring meets 3:1 on --color-surface.
-       --color-gold is decorative/large-text only (below 4.5:1 as body text). */
-    --color-surface: light-dark(oklch(98.4% 0.005 255), oklch(17.5% 0.02 255));
-    --color-surface-raised: light-dark(oklch(100% 0 255), oklch(22.5% 0.022 255));
-    --color-surface-sunken: light-dark(oklch(96.2% 0.008 255), oklch(14.5% 0.018 255));
-    --color-border: light-dark(oklch(87.5% 0.01 255), oklch(31% 0.024 255));
-    --color-border-strong: light-dark(oklch(76% 0.014 255), oklch(42% 0.028 255));
-    --color-text: light-dark(oklch(21% 0.022 255), oklch(93% 0.01 255));
-    --color-text-muted: light-dark(oklch(45% 0.026 255), oklch(72% 0.018 255));
-    --color-accent: light-dark(oklch(48% 0.13 245), oklch(72% 0.11 245));
-    --color-on-accent: light-dark(oklch(99% 0.004 245), oklch(18% 0.03 255));
-    --color-gold: light-dark(oklch(52% 0.1 85), oklch(80% 0.09 85));
-    --color-ring: light-dark(oklch(52% 0.15 245), oklch(75% 0.12 245));
+    /* Color: sampled from docs/design/reference.png (light column); the dark
+       column is designed here as deep spruce with a lighter mint accent and
+       dimmed mist. Muted/placeholder values darkened until they pass 4.5:1
+       (DESIGN.md allows this). */
+    --color-page: light-dark(oklch(95.5% 0.004 214.3), oklch(16.5% 0.018 215));
+    --color-surface: light-dark(oklch(97.6% 0.003 264.5), oklch(19.5% 0.02 210));
+    --color-sidebar: light-dark(oklch(96.8% 0.003 197.1), oklch(17.5% 0.019 215));
+    --color-border: light-dark(oklch(88.6% 0.009 214.3), oklch(31% 0.024 210));
+    --color-divider: light-dark(oklch(87.5% 0.014 196.9), oklch(35% 0.026 200));
+    --color-accent: light-dark(oklch(63.1% 0.099 175.9), oklch(72% 0.11 170));
+    --color-accent-strong: light-dark(oklch(55.3% 0.092 175.6), oklch(78% 0.115 170));
+    --color-accent-fill: light-dark(oklch(65.2% 0.115 167.7), oklch(70% 0.12 168));
+    --color-accent-soft: light-dark(oklch(90.6% 0.035 183), oklch(28% 0.045 175));
+    --color-on-accent-soft: light-dark(oklch(39.6% 0.072 173.1), oklch(86% 0.09 170));
+    --color-text: light-dark(oklch(45.3% 0.04 215.1), oklch(91% 0.015 215));
+    --color-text-muted: light-dark(oklch(51.7% 0.045 203.8), oklch(74% 0.028 205));
+    --color-placeholder: light-dark(oklch(53.7% 0.027 196.4), oklch(65% 0.025 200));
+    /* The status dot sits beside a text label ("Mock mode" / "Gemini connected"),
+       so WCAG 1.4.11 exempts it as a graphic with a text alternative; the light
+       value is pinned by the reference sample (~2:1). Revisit when step 10
+       renders the status line: if the dot must convey state alone, darken it. */
+    --color-status-online: light-dark(oklch(74.1% 0.138 163.1), oklch(78% 0.14 160));
+    /* Focus ring mirrors the accent family; meets 3:1 on surface and page. */
+    --color-ring: light-dark(oklch(55.3% 0.092 175.6), oklch(72% 0.11 170));
 
     /* Spacing (4px base) */
     --space-2xs: 0.25rem;
@@ -37,8 +47,8 @@
     --radius-lg: 0.75rem;
     --radius-full: 999px;
 
-    /* Type: Inter for UI, Cinzel for wordmark and empty-state heading only */
-    --font-ui: 'Inter Variable', system-ui, 'Segoe UI', sans-serif;
+    /* Type: Inter for everything but the wordmark and welcome heading */
+    --font-body: 'Inter Variable', system-ui, 'Segoe UI', sans-serif;
     --font-display: 'Cinzel Variable', 'Times New Roman', serif;
     --font-mono: ui-monospace, Consolas, 'Courier New', monospace;
     --text-xs: 0.75rem;

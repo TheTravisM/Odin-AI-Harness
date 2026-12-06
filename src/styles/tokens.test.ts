@@ -16,13 +16,20 @@ function color(name: string, scheme: Scheme): string {
   return value
 }
 
-// --color-gold is decorative/large-text only, so it is excluded on purpose.
 const textPairs: Array<[fg: string, bg: string]> = [
   ['text', 'surface'],
-  ['text', 'surface-raised'],
-  ['text', 'surface-sunken'],
+  ['text', 'sidebar'],
+  ['text', 'page'],
   ['text-muted', 'surface'],
-  ['on-accent', 'accent'],
+  ['text-muted', 'sidebar'],
+  ['placeholder', 'surface'],
+  ['on-accent-soft', 'accent-soft'],
+]
+
+// Headings and the wordmark use accent-strong; at heading sizes that is
+// large text, so WCAG's 3:1 floor applies instead of 4.5:1.
+const largeTextPairs: Array<[fg: string, bg: string]> = [
+  ['accent-strong', 'surface'],
 ]
 
 describe('design tokens', () => {
@@ -42,8 +49,19 @@ describe('design tokens', () => {
     }
   })
 
-  it.each(['light', 'dark'] as const)('focus ring meets 3:1 on surface in %s mode', (scheme) => {
-    const ratio = wcagContrast(color('ring', scheme), color('surface', scheme))
-    expect(ratio).toBeGreaterThanOrEqual(3)
+  it.each(['light', 'dark'] as const)('large text pairs meet 3:1 in %s mode', (scheme) => {
+    for (const [fg, bg] of largeTextPairs) {
+      const ratio = wcagContrast(color(fg, scheme), color(bg, scheme))
+      expect(ratio, `--color-${fg} on --color-${bg} (${scheme})`).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it.each(['light', 'dark'] as const)('focus ring meets 3:1 on surface and page in %s mode', (scheme) => {
+    // The ring appears over surfaces and over the page backdrop (e.g. cards
+    // lifted off the page), so both backgrounds are asserted.
+    for (const bg of ['surface', 'page'] as const) {
+      const ratio = wcagContrast(color('ring', scheme), color(bg, scheme))
+      expect(ratio, `--color-ring on --color-${bg} (${scheme})`).toBeGreaterThanOrEqual(3)
+    }
   })
 })

@@ -49,11 +49,11 @@
 @layer base {
   body {
     min-height: 100dvh;
-    font-family: var(--font-ui);
+    font-family: var(--font-body);
     font-size: var(--text-md);
     line-height: var(--leading-normal);
     color: var(--color-text);
-    background: var(--color-surface);
+    background: var(--color-page);
     -webkit-font-smoothing: antialiased;
   }
 
