@@ -1,0 +1,79 @@
+/* Plain thread + minimal composer (step 13). The composer's real design and
+   the empty-state dressing land in steps 14 and 24. */
+
+.panel {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.viewport {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-block: var(--space-md);
+}
+
+.emptyHint {
+  padding: var(--space-xl) var(--space-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.message {
+  padding-block: var(--space-2xs);
+}
+
+.composer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) 0 var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.input {
+  flex: 1;
+  min-height: 2.5rem;
+  resize: none;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.input::placeholder {
+  color: var(--color-placeholder);
+}
+
+/* The send circle keeps 4.5:1 against --color-surface in both schemes:
+   dark teal with near-white text in light, light mint with near-black in dark. */
+.send,
+.stop {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-strong);
+  color: var(--color-surface);
+  cursor: pointer;
+}
+
+/* The library disables Send while the composer is empty or a run is active;
+   dim it so the disabled state reads as disabled. */
+.send:disabled,
+.stop:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

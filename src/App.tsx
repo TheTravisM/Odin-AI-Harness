@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { PanelLeft } from 'lucide-react'
 import { MountainScenery, PineScenery } from './app/Scenery'
+import { ChatPanel } from './features/chat/ChatPanel'
 import { Logo } from './components/brand/Logo'
 import { IconButton } from './components/ui/IconButton'
 import SidebarDrawer from './features/sidebar/SidebarDrawer'
@@ -125,11 +126,7 @@ function App() {
           </div>
           <div className={styles.chatColumn}>
             {view === 'chat' ? (
-              <>
-                <div className={styles.thread} />
-                {/* Composer zone reserved at the bottom; the composer lands in step 12. */}
-                <div className={styles.composerZone} />
-              </>
+              <ChatPanel />
             ) : (
               <div className={styles.placeholder}>
                 <h2 className={styles.placeholderTitle}>

@@ -1,7 +1,7 @@
 /* App shell (DESIGN.md): a large rounded card floats on the page background.
    Inside the card, a 100dvh grid — the wordmark header sits above the sidebar
-   in the left column, and the main region holds the theme pill, the centered
-   chat column, and a reserved composer zone at the bottom. */
+   in the left column, and the main region holds the theme pill and the
+   centered chat column (thread + composer, see features/chat/ChatPanel). */
 
 .page {
   height: 100dvh;
@@ -186,16 +186,6 @@
   max-width: var(--content-width);
   margin-inline: auto;
   padding-inline: var(--space-lg);
-}
-
-.thread {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.composerZone {
-  flex-shrink: 0;
 }
 
 @container chat (max-width: 36rem) {
