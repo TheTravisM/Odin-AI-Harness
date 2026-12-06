@@ -3,7 +3,7 @@ Next step = first unchecked box.
 
 
 ## Setup
-- [ ] [01 Scaffold the app](01-scaffold-the-app.md)
+- [x] [01 Scaffold the app](01-scaffold-the-app.md)
 - [ ] [02 Quality tooling](02-quality-tooling.md)
 - [ ] [03 Install libraries](03-install-libraries.md)
 
