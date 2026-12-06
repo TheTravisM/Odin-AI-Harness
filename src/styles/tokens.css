@@ -45,6 +45,7 @@
     --radius-sm: 0.25rem;
     --radius-md: 0.5rem;
     --radius-lg: 0.75rem;
+    --radius-xl: 1.5rem;
     --radius-full: 999px;
 
     /* Type: Inter for everything but the wordmark and welcome heading */
@@ -73,6 +74,6 @@
 
     /* Layout */
     --content-width: 48rem;
-    --sidebar-width: 16rem;
+    --sidebar-width: 17.5rem;
   }
 }

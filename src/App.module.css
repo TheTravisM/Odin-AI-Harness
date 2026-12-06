@@ -1,14 +1,26 @@
-/* App shell: 100dvh grid — header across the top, sidebar left,
-   centered chat column with a reserved composer zone at the bottom. */
+/* App shell (DESIGN.md): a large rounded card floats on the page background.
+   Inside the card, a 100dvh grid — the wordmark header sits above the sidebar
+   in the left column, and the main region holds the theme pill, the centered
+   chat column, and a reserved composer zone at the bottom. */
 
-.shell {
+.page {
+  height: 100dvh;
+  padding: var(--space-md);
+  background: var(--color-page);
+}
+
+.card {
   display: grid;
   grid-template-areas:
-    'header header'
+    'header main'
     'sidebar main';
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
-  height: 100dvh;
+  height: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
 }
 
 /* Visible only when focused; the first tab stop on the page. */
@@ -29,15 +41,15 @@
   transform: translateY(0);
 }
 
+/* The wordmark belongs to the sidebar column (DESIGN.md); the logo mark
+   lands above it in step 09. The border-right continues the sidebar edge. */
 .header {
   grid-area: header;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding: var(--space-sm) var(--space-lg);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-lg) var(--space-lg) var(--space-sm);
+  background: var(--color-sidebar);
+  border-right: 1px solid var(--color-border);
 }
 
 .wordmark {
@@ -54,6 +66,13 @@
   border-right: 1px solid var(--color-border);
 }
 
+/* Top-right of the main region: the theme pill (DESIGN.md). */
+.mainTop {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-sm) var(--space-lg) 0;
+}
+
 /* The chat column is a query container so its padding responds to its
    own width, not the viewport — the sidebar state cannot trick it. */
 .main {
@@ -62,13 +81,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  overflow: hidden;
-}
-
-/* Temporary step-04 swatch view; removed when the real UI lands. */
-.tokensSlot {
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .chatColumn {
@@ -97,14 +111,26 @@
   }
 }
 
-/* Narrow viewports: one column, sidebar hidden until step 07's collapse
-   control lands. Guarantees no horizontal scroll down to 320px. */
+/* Phones: the card fills the screen — no page margin, radius, or border.
+   One column; the sidebar stays hidden until step 07's collapse control
+   lands. Guarantees no horizontal scroll down to 320px. */
 @media (max-width: 40rem) {
-  .shell {
+  .page {
+    padding: 0;
+  }
+
+  .card {
     grid-template-areas:
       'header'
       'main';
     grid-template-columns: minmax(0, 1fr);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .header {
+    border-right: 0;
   }
 
   .sidebar {
