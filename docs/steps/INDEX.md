@@ -18,7 +18,7 @@ Next step = first unchecked box.
 - [x] [11 Scenery background](11-scenery-background.md)
 
 ## Chat core
-- [ ] [12 Mock chat adapter](12-mock-chat-adapter.md)
+- [x] [12 Mock chat adapter](12-mock-chat-adapter.md)
 - [ ] [13 Runtime and plain thread](13-runtime-and-plain-thread.md)
 - [ ] [14 Composer](14-composer.md)
 - [ ] [15 Message styling](15-message-styling.md)
