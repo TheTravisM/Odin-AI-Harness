@@ -1,4 +1,4 @@
-# Step 22: Tool-call trace
+# Step 25: Tool-call trace
 
 **Phase:** Agent behavior
 **Read first:** `docs/REFERENCE.md`
@@ -18,4 +18,4 @@
 Use native details/summary or radix Collapsible.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 22: tool-call trace`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 25: tool-call trace`.

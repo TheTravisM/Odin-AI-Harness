@@ -1,4 +1,4 @@
-# Step 20: Thread list sidebar
+# Step 22: Thread list sidebar
 
 **Phase:** Conversations
 **Read first:** `docs/REFERENCE.md`
@@ -17,4 +17,4 @@
 Add rename only if the runtime API supports it; check the .d.ts.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 20: thread list sidebar`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 22: thread list sidebar`.

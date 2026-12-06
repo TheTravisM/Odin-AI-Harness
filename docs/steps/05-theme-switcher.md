@@ -7,7 +7,8 @@
 1. zustand persisted store: system, light, dark
 2. Set `color-scheme` on the root element
 3. Inline script in index.html to prevent a flash of the wrong theme
-4. Accessible toggle with lucide icons; unit tests
+4. Top-right pill like the reference: current-theme icon (sun, moon or monitor) plus chevron, opening a radix DropdownMenu with System, Light, Dark
+5. Accessible name on the pill; unit tests
 
 ## Done when
 - [ ] Choice survives reload

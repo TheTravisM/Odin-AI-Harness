@@ -1,15 +1,104 @@
-.topBar {
-  max-width: var(--content-width);
-  margin-inline: auto;
-  padding: var(--space-lg) var(--space-lg) 0;
+/* App shell: 100dvh grid — header across the top, sidebar left,
+   centered chat column with a reserved composer zone at the bottom. */
+
+.shell {
+  display: grid;
+  grid-template-areas:
+    'header header'
+    'sidebar main';
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+}
+
+/* Visible only when focused; the first tab stop on the page. */
+.skipLink {
+  position: fixed;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  z-index: 10;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  transform: translateY(calc(-100% - var(--space-2xl)));
+}
+
+.skipLink:focus-visible {
+  transform: translateY(0);
+}
+
+.header {
+  grid-area: header;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--color-surface-raised);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .wordmark {
   font-family: var(--font-display);
   font-size: var(--text-xl);
   line-height: var(--leading-tight);
+}
+
+.sidebar {
+  grid-area: sidebar;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--color-surface-sunken);
+  border-right: 1px solid var(--color-border);
+}
+
+/* The chat column is a query container so its padding responds to its
+   own width, not the viewport — the sidebar state cannot trick it. */
+.main {
+  grid-area: main;
+  container: chat / inline-size;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chatColumn {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding-inline: var(--space-lg);
+}
+
+.thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.composerZone {
+  flex-shrink: 0;
+}
+
+@container chat (max-width: 36rem) {
+  .chatColumn {
+    padding-inline: var(--space-md);
+  }
+}
+
+/* Narrow viewports: one column, sidebar hidden until step 07's collapse
+   control lands. Guarantees no horizontal scroll down to 320px. */
+@media (max-width: 40rem) {
+  .shell {
+    grid-template-areas:
+      'header'
+      'main';
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    display: none;
+  }
 }

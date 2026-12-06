@@ -1,4 +1,4 @@
-# Step 13: Message styling
+# Step 15: Message styling
 
 **Phase:** Chat core
 **Read first:** `docs/DESIGN.md`
@@ -18,4 +18,4 @@
 Animate new messages only, not each token.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 13: message styling`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 15: message styling`.

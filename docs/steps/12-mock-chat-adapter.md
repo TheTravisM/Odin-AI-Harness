@@ -1,4 +1,4 @@
-# Step 10: Mock chat adapter
+# Step 12: Mock chat adapter
 
 **Phase:** Chat core
 **Read first:** `docs/REFERENCE.md`, `docs/ARCHITECTURE.md`
@@ -19,4 +19,4 @@
 Keep delay configurable so tests are fast.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 10: mock chat adapter`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 12: mock chat adapter`.

@@ -1,4 +1,4 @@
-# Step 30: Deploy to Vercel
+# Step 33: Deploy to Vercel
 
 **Phase:** Ship
 **Read first:** `docs/ARCHITECTURE.md`
@@ -18,4 +18,4 @@
 A public unprotected chat endpoint can run up your bill.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 30: deploy to vercel`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 33: deploy to vercel`.

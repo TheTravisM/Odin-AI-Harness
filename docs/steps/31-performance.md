@@ -1,4 +1,4 @@
-# Step 28: Performance
+# Step 31: Performance
 
 **Phase:** Quality
 **Read first:** `docs/ARCHITECTURE.md`
@@ -16,4 +16,4 @@
 Measure before changing.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 28: performance`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 31: performance`.

@@ -1,4 +1,4 @@
-# Step 27: End-to-end tests
+# Step 30: End-to-end tests
 
 **Phase:** Quality
 **Read first:** `docs/ARCHITECTURE.md`
@@ -17,4 +17,4 @@
 Select by role and label.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 27: end-to-end tests`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 30: end-to-end tests`.

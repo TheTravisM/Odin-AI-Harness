@@ -1,4 +1,4 @@
-# Step 23: Approve or reject
+# Step 26: Approve or reject
 
 **Phase:** Agent behavior
 **Read first:** `docs/REFERENCE.md`
@@ -18,4 +18,4 @@
 If the API is unclear after reading types, stop and ask.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 23: approve or reject`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 26: approve or reject`.

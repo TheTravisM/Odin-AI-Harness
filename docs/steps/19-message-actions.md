@@ -1,4 +1,4 @@
-# Step 17: Message actions
+# Step 19: Message actions
 
 **Phase:** Rich content
 **Read first:** `docs/REFERENCE.md`
@@ -17,4 +17,4 @@
 Show actions on focus as well as hover.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 17: message actions`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 19: message actions`.

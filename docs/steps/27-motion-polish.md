@@ -1,4 +1,4 @@
-# Step 24: Motion polish
+# Step 27: Motion polish
 
 **Phase:** Polish
 **Read first:** `docs/DESIGN.md`
@@ -17,4 +17,4 @@
 Remove anything that distracts while reading.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 24: motion polish`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 27: motion polish`.

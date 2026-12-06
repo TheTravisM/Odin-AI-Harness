@@ -4,12 +4,16 @@
 **Read first:** `docs/DESIGN.md`
 
 ## Tasks
-1. `src/styles/tokens.css`: color, spacing, radius, type, shadow, duration tokens using oklch and light-dark()
-2. `src/styles/base.css`: cascade layers, small reset, fonts, focus-visible ring, reduced-motion rule
-3. Temporary swatch view to inspect tokens
+1. `src/styles/tokens.css`: every color in the DESIGN.md table plus spacing, radius, shadow and duration tokens, using oklch and light-dark()
+2. Define `--font-display` (Cinzel Variable) and `--font-body` (Inter Variable); import the @fontsource-variable CSS in main.tsx
+3. `src/styles/base.css`: cascade layers, small reset, fonts, focus-visible ring, reduced-motion rule
+4. Design the dark theme values (not in the reference)
+5. Temporary swatch view to inspect tokens
 
 ## Done when
-- [ ] Swatches readable in both OS themes
+- [ ] Swatches match the reference colors in light theme
+- [ ] Dark theme text passes contrast
+- [ ] The word Odin renders in Cinzel using var(--font-display)
 - [ ] No hex colors outside tokens.css
 - [ ] Tests added or updated for new logic
 - [ ] `npm run check` passes

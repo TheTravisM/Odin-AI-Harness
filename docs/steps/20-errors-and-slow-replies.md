@@ -1,4 +1,4 @@
-# Step 18: Errors and slow replies
+# Step 20: Errors and slow replies
 
 **Phase:** Rich content
 **Read first:** `docs/REFERENCE.md`
@@ -18,4 +18,4 @@
 This maps directly to the job description.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 18: errors and slow replies`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 20: errors and slow replies`.

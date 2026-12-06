@@ -1,4 +1,4 @@
-# Step 29: API route and adapter
+# Step 32: API route and adapter
 
 **Phase:** Real API
 **Read first:** `docs/ARCHITECTURE.md`, `docs/REFERENCE.md`
@@ -20,4 +20,4 @@
 If the provider is not OpenAI-compatible, ask for its docs first.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 29: api route and adapter`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 32: api route and adapter`.

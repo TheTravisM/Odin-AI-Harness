@@ -1,4 +1,4 @@
-# Step 32: README and demo script
+# Step 35: README and demo script
 
 **Phase:** Ship
 **Read first:** `docs/PROJECT.md`, `docs/DESIGN.md`
@@ -17,4 +17,4 @@
 Include one entry from AI_FIXES.md.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 32: readme and demo script`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 35: readme and demo script`.

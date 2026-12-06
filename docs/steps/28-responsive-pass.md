@@ -1,4 +1,4 @@
-# Step 25: Responsive pass
+# Step 28: Responsive pass
 
 **Phase:** Polish
 **Read first:** `docs/DESIGN.md`
@@ -17,4 +17,4 @@
 Test on your own phone after deploy.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 25: responsive pass`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 28: responsive pass`.

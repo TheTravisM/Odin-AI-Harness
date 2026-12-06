@@ -63,5 +63,6 @@
 
     /* Layout */
     --content-width: 48rem;
+    --sidebar-width: 16rem;
   }
 }

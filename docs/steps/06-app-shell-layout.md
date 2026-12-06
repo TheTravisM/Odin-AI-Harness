@@ -4,10 +4,12 @@
 **Read first:** `docs/DESIGN.md`
 
 ## Tasks
-1. Header, sidebar, main region; landmarks and a skip link
-2. `100dvh` grid; composer area reserved at bottom; remove swatches
+1. Page background with one large rounded app card (see DESIGN.md); on phones the card fills the screen
+2. Sidebar (~280px) and main region; landmarks and a skip link
+3. `100dvh` grid; composer area reserved at bottom; remove swatches
 
 ## Done when
+- [ ] Layout proportions resemble the reference
 - [ ] No horizontal scroll at 320px
 - [ ] Skip link works
 - [ ] Tests added or updated for new logic

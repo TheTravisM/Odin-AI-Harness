@@ -1,4 +1,4 @@
-# Step 14: Scrolling
+# Step 16: Scrolling
 
 **Phase:** Chat core
 **Read first:** `docs/REFERENCE.md`
@@ -17,4 +17,4 @@
 Test with the `long` scenario.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 14: scrolling`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 16: scrolling`.

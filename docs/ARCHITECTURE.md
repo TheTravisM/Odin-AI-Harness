@@ -3,13 +3,13 @@
 - Chat engine: `@assistant-ui/react` unstyled primitives and runtime. Do not hand-build message state, streaming, auto-scroll, copy, retry or thread lists.
 - Storage: `createLocalStorageAdapter` from `@assistant-ui/core/react`.
 - Markdown: `@assistant-ui/react-markdown` + `remark-gfm`; code: `react-shiki`.
-- Dialogs, menus, tooltips: `radix-ui`. Toasts: `radix-ui` Toast.
+- Dialogs, dropdown menus, tooltips: `radix-ui`. Icons: `lucide-react`. Toasts: `radix-ui` Toast.
 - UI settings (theme, sidebar): `zustand` with `persist`. Validation: `zod`.
 - Real API: Vercel function in `api/chat.ts` holds the key; the browser only calls `/api/chat`.
 
 ## Folders
 ```
-api/                 server function (step 29)
+api/                 server function (API route step)
 src/app/             shell, providers
 src/features/chat/   thread, composer, messages
 src/features/threads/

@@ -1,4 +1,4 @@
-# Step 19: Saved conversations
+# Step 21: Saved conversations
 
 **Phase:** Conversations
 **Read first:** `docs/REFERENCE.md`
@@ -17,4 +17,4 @@
 Prefix keys with `odin:`.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 19: saved conversations`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 21: saved conversations`.

@@ -17,3 +17,8 @@ Try 64k first. On a 24GB card, 128k may spill onto the CPU and become very slow.
 
 ## If a step goes badly
 `git restore . && git clean -fd` (this deletes uncommitted work), start a fresh chat and retry. If it fails twice, ask the model to split the step into 05a, 05b.
+
+## Design reference
+- `docs/design/reference.png` is the target look. `docs/design/logo-reference.png` is the logo cropped from it. The brand name is **Odin**, set in Cinzel Variable (`--font-display`).
+- Before step 09, turn the logo into `public/odin-mark.svg` (one color, `currentColor`) with any image-to-SVG tool, or ask me. Until then the app uses a plain placeholder.
+- If your model cannot read images, it can still follow `docs/DESIGN.md`, which describes the reference in text and lists the colors.

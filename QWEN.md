@@ -21,3 +21,4 @@ Front-end chat app (like a ChatGPT-style assistant) with Norse styling. Mock AI 
 - Never put API keys in `src/` or in any `VITE_` variable.
 - Never commit `.env` files.
 - If the same error survives 3 attempts, stop and explain it.
+- For any visual step, follow `docs/DESIGN.md` and compare with `docs/design/reference.png` if you can view images. Do not draw the logo yourself.

@@ -4,7 +4,7 @@
 **Read first:** `docs/ARCHITECTURE.md`, `docs/REFERENCE.md`
 
 ## Tasks
-1. `npm i @assistant-ui/react@0.15.38 @assistant-ui/core@0.3.38 @assistant-ui/react-markdown@0.14.26 remark-gfm react-shiki radix-ui lucide-react react-icons motion zustand zod eventsource-parser @fontsource-variable/inter @fontsource-variable/cinzel`
+1. `npm i @assistant-ui/react@0.15.38 @assistant-ui/core@0.3.38 @assistant-ui/react-markdown@0.14.26 remark-gfm react-shiki radix-ui lucide-react motion zustand zod eventsource-parser @fontsource-variable/inter @fontsource-variable/cinzel`
 2. Create the folder structure with no placeholder components
 
 ## Done when

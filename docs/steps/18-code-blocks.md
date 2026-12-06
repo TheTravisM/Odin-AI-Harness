@@ -1,4 +1,4 @@
-# Step 16: Code blocks
+# Step 18: Code blocks
 
 **Phase:** Rich content
 **Read first:** `docs/REFERENCE.md`
@@ -19,4 +19,4 @@
 Check react-markdown-package docs in node_modules for the code-block slot.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 16: code blocks`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 18: code blocks`.

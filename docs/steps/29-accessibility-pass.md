@@ -1,4 +1,4 @@
-# Step 26: Accessibility pass
+# Step 29: Accessibility pass
 
 **Phase:** Quality
 **Read first:** `docs/PROJECT.md`
@@ -18,4 +18,4 @@
 Try NVDA on Windows.
 
 ## Finish
-Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 26: accessibility pass`.
+Report changes and how to check them, then wait for `confirmed`. After that: tick INDEX.md, add one line to AI_HANDOFF.md, commit `step 29: accessibility pass`.
