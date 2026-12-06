@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { PanelLeft } from 'lucide-react'
+import { Logo } from './components/brand/Logo'
 import { IconButton } from './components/ui/IconButton'
 import SidebarDrawer from './features/sidebar/SidebarDrawer'
 import { useMotionTransition } from './components/ui/motion'
@@ -82,6 +83,7 @@ function App() {
           inert={collapsed}
         >
           <header className={styles.header}>
+            <Logo />
             <h1 className={styles.wordmark}>Odin</h1>
           </header>
           {/* Sidebar region: the drawer mirrors it on phones; the thread list

@@ -1,0 +1,11 @@
+/* currentColor fills the mask, so the mark tints with the accent token in
+   both schemes (the SVG itself only carries currentColor). */
+.mark {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  color: var(--color-accent);
+  background-color: currentColor;
+  -webkit-mask: url('/odin-mark.svg') center / contain no-repeat;
+  mask: url('/odin-mark.svg') center / contain no-repeat;
+}
