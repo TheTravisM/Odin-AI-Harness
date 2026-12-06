@@ -5,7 +5,7 @@ Next step = first unchecked box.
 ## Setup
 - [x] [01 Scaffold the app](01-scaffold-the-app.md)
 - [x] [02 Quality tooling](02-quality-tooling.md)
-- [ ] [03 Install libraries](03-install-libraries.md)
+- [x] [03 Install libraries](03-install-libraries.md)
 
 ## Foundation
 - [ ] [04 Design tokens and base styles](04-design-tokens-and-base-styles.md)
