@@ -1,0 +1,18 @@
+/* Inverted bubble from tokens: light theme is slate with mist text, dark
+   theme is mist with slate text — the same pair, swapped by light-dark(). */
+.content {
+  z-index: 30;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: var(--color-page);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  box-shadow: var(--shadow-md);
+  user-select: none;
+}
+
+.arrow {
+  fill: var(--color-text);
+}

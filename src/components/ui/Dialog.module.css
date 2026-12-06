@@ -1,0 +1,48 @@
+/* Centered modal wrapper. Scrim and panel reuse the drawer's tokens; the
+   panel enters with a quick opacity/scale (DESIGN.md: transform + opacity). */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--color-overlay);
+}
+
+.content {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  margin: auto;
+  width: fit-content;
+  max-width: min(90vw, 32rem);
+  height: fit-content;
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+.description {
+  margin-top: var(--space-2xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+/* Positioned by the wrapper; the look comes from IconButton's ghost variant. */
+.close {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+}

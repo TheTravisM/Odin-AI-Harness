@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { PanelLeft } from 'lucide-react'
+import { IconButton } from './components/ui/IconButton'
 import SidebarDrawer from './features/sidebar/SidebarDrawer'
-import { useSidebarTransition } from './features/sidebar/sidebarMotion'
+import { useMotionTransition } from './components/ui/motion'
 import { getSidebarCollapsedWidthPx, getSidebarWidthPx } from './features/sidebar/sidebarWidth'
 import { useSidebarStore } from './features/sidebar/sidebarStore'
 import ThemeToggle from './features/theme/ThemeToggle'
@@ -17,7 +18,7 @@ function App() {
   const collapsed = useSidebarStore((state) => state.collapsed)
   const toggleCollapsed = useSidebarStore((state) => state.toggleCollapsed)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const sidebarTransition = useSidebarTransition()
+  const sidebarTransition = useMotionTransition()
   // Widths come from rem tokens; re-read them on resize so zoom or a changed
   // root font-size keeps the animated collapse in sync.
   const [sidebarWidths, setSidebarWidths] = useState(() => ({
@@ -89,17 +90,17 @@ function App() {
         </motion.div>
         <main id="main-content" className={styles.main}>
           <div className={styles.mainTop}>
-            <button
-              type="button"
+            <IconButton
+              variant="bordered"
               className={styles.collapseToggle}
-              aria-label="Toggle sidebar"
+              label="Toggle sidebar"
               aria-controls="sidebar"
               aria-expanded={!collapsed}
               title="Toggle sidebar (Ctrl+B or Cmd+B)"
               onClick={toggleCollapsed}
             >
               <PanelLeft aria-hidden="true" size={18} />
-            </button>
+            </IconButton>
             <SidebarDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
             <ThemeToggle />
           </div>

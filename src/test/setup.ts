@@ -7,4 +7,13 @@ import { stubMatchMedia } from './matchMedia'
 // simulate an OS scheme change re-stub with stubMatchMedia().
 stubMatchMedia()
 
+// Radix Popper (Tooltip.Content) measures its anchor with ResizeObserver,
+// which jsdom does not implement; a no-op stub is enough for tests.
+class ResizeObserverStub {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+globalThis.ResizeObserver = ResizeObserverStub
+
 afterEach(cleanup)

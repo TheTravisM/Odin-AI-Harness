@@ -1,24 +1,15 @@
 /* Phone drawer: stands in for the sidebar column below the 40rem boundary
    (App.module.css hides the column and the desktop collapse toggle there). */
 
-.trigger {
+/* The look comes from IconButton's bordered variant; element-qualified
+   selectors outrank its base display regardless of stylesheet order. The
+   trigger shows only on phones, where the drawer stands in for the column. */
+button.trigger {
   display: none;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-2xs);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.trigger:hover {
-  color: var(--color-accent);
 }
 
 @media (max-width: 40rem) {
-  .trigger {
+  button.trigger {
     display: inline-flex;
   }
 }
@@ -56,18 +47,3 @@
   color: var(--color-text);
 }
 
-.close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-2xs);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.close:hover {
-  color: var(--color-accent);
-}

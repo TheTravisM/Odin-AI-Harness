@@ -1,7 +1,8 @@
 import { Dialog } from 'radix-ui'
 import { Menu, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useSidebarTransition } from './sidebarMotion'
+import { IconButton } from '../../components/ui/IconButton'
+import { useMotionTransition } from '../../components/ui/motion'
 import styles from './SidebarDrawer.module.css'
 
 interface SidebarDrawerProps {
@@ -13,12 +14,14 @@ interface SidebarDrawerProps {
 // rules); radix supplies the focus trap, Escape, and focus return. forceMount
 // keeps the primitives mounted while AnimatePresence plays the exit.
 export default function SidebarDrawer({ open, onOpenChange }: SidebarDrawerProps) {
-  const transition = useSidebarTransition()
+  const transition = useMotionTransition()
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Trigger type="button" className={styles.trigger} aria-label="Open sidebar">
-        <Menu aria-hidden="true" size={18} />
+      <Dialog.Trigger asChild>
+        <IconButton variant="bordered" className={styles.trigger} label="Open sidebar">
+          <Menu aria-hidden="true" size={18} />
+        </IconButton>
       </Dialog.Trigger>
       <Dialog.Portal forceMount>
         <AnimatePresence>
@@ -46,8 +49,10 @@ export default function SidebarDrawer({ open, onOpenChange }: SidebarDrawerProps
               >
                 <div className={styles.drawerHeader}>
                   <Dialog.Title className={styles.title}>Sidebar</Dialog.Title>
-                  <Dialog.Close className={styles.close} aria-label="Close sidebar">
-                    <X aria-hidden="true" size={18} />
+                  <Dialog.Close asChild>
+                    <IconButton label="Close sidebar">
+                      <X aria-hidden="true" size={18} />
+                    </IconButton>
                   </Dialog.Close>
                 </div>
                 {/* Nav items land in step 10. */}

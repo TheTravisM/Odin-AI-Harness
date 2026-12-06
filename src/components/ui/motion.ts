@@ -1,6 +1,6 @@
 import { useReducedMotion } from 'motion/react'
 
-export interface SidebarTransition {
+export interface MotionTransition {
   duration: number
   ease: [number, number, number, number]
 }
@@ -11,7 +11,7 @@ const EASE_OUT: [number, number, number, number] = [0.215, 0.61, 0.355, 1]
 
 // useReducedMotion() resolves to null until the preference is known; null
 // animates, matching the CSS fallback in base.css.
-export function useSidebarTransition(): SidebarTransition {
+export function useMotionTransition(): MotionTransition {
   const reduceMotion = useReducedMotion()
   return reduceMotion ? { duration: 0, ease: EASE_OUT } : { duration: 0.22, ease: EASE_OUT }
 }
