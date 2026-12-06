@@ -32,6 +32,52 @@ describe('ChatPanel', () => {
     })
   })
 
+  it('gives user and assistant messages distinct layouts', async () => {
+    const { container } = render(<ChatPanel />)
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'hello' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    await waitFor(() => {
+      expect(screen.getByText(/Hello!/)).toBeInTheDocument()
+    })
+    // Vitest stubs CSS modules with a hash proxy, so querying by the class
+    // names finds the rendered rows.
+    expect(container.querySelectorAll(`.${styles.messageRow}`)).toHaveLength(2)
+    const userRow = container.querySelector(`.${styles.userRow}`)
+    const assistantRow = container.querySelector(`.${styles.assistantRow}`)
+    if (!userRow || !assistantRow) throw new Error('message rows not rendered')
+    // The user's own words stay on the right-hand row with the user avatar…
+    expect(userRow).toHaveTextContent('hello')
+    expect(userRow).not.toHaveTextContent(/Hello!/)
+    expect(userRow.querySelector(`.${styles.avatarUser}`)).not.toBeNull()
+    // …while the streamed reply lands on the assistant row under the mark.
+    expect(assistantRow).toHaveTextContent(/Hello!/)
+    expect(assistantRow.querySelector(`.${styles.avatar}`)).not.toBeNull()
+  })
+
+  it('shows the typing indicator until the first token arrives', async () => {
+    render(<ChatPanel />)
+    // The `slow` scenario pauses 1200ms before its first word, which gives
+    // the indicator a wide, deterministic window.
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'slow' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    const typing = await screen.findByRole('status', { name: 'Odin is typing' })
+    expect(typing).toBeInTheDocument()
+    expect(screen.queryByText(/paused/)).not.toBeInTheDocument()
+    await waitFor(
+      () => {
+        expect(screen.getByText(/paused before its first word/)).toBeInTheDocument()
+      },
+      { timeout: 3000 },
+    )
+    expect(
+      screen.queryByRole('status', { name: 'Odin is typing' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('focuses the composer when a run starts', async () => {
     render(<ChatPanel />)
     const input = screen.getByRole('textbox', { name: 'Message' })

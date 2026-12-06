@@ -9,3 +9,9 @@
   -webkit-mask: url('/odin-mark.svg') center / contain no-repeat;
   mask: url('/odin-mark.svg') center / contain no-repeat;
 }
+
+/* Small variant for inline uses (the assistant avatar in the thread). */
+.markSm {
+  width: 1.5rem;
+  height: 1.5rem;
+}

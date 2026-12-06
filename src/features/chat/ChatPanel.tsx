@@ -7,7 +7,8 @@ import {
   ThreadPrimitive,
   useLocalRuntime,
 } from '@assistant-ui/react'
-import { Paperclip, Send, Square } from 'lucide-react'
+import { UserRound, Paperclip, Send, Square } from 'lucide-react'
+import { Logo } from '../../components/brand/Logo'
 import { attachmentAdapter, chatAdapter } from '../../services/chatAdapter'
 import styles from './ChatPanel.module.css'
 
@@ -15,15 +16,57 @@ function AttachmentChip({ name }: { name: string }) {
   return <span className={styles.attachmentChip}>{name}</span>
 }
 
-// Plain message (step 13): raw text until step 17 adds markdown; attachments
-// render as name chips so the paperclip's output stays visible.
-function PlainMessage() {
+// Message bodies (step 15): raw text until step 17 adds markdown;
+// attachments render as name chips so the paperclip's output stays visible.
+
+function UserMessage() {
   return (
-    <MessagePrimitive.Root className={styles.message}>
-      <MessagePrimitive.Attachments>
-        {({ attachment }) => <AttachmentChip name={attachment.name} />}
-      </MessagePrimitive.Attachments>
-      <MessagePrimitive.Parts />
+    <MessagePrimitive.Root className={`${styles.messageRow} ${styles.userRow}`}>
+      <div className={`${styles.bubble} ${styles.userBubble}`}>
+        <span className={styles.speakerLabel}>You</span>
+        <MessagePrimitive.Attachments>
+          {({ attachment }) => <AttachmentChip name={attachment.name} />}
+        </MessagePrimitive.Attachments>
+        <MessagePrimitive.Parts />
+      </div>
+      <span className={`${styles.avatar} ${styles.avatarUser}`}>
+        <UserRound aria-hidden="true" size={18} />
+      </span>
+    </MessagePrimitive.Root>
+  )
+}
+
+function AssistantMessage() {
+  return (
+    <MessagePrimitive.Root className={`${styles.messageRow} ${styles.assistantRow}`}>
+      <span className={styles.avatar}>
+        <Logo size="sm" />
+      </span>
+      <div className={`${styles.bubble} ${styles.assistantBubble}`}>
+        <span className={styles.speakerLabel}>Odin</span>
+        {/* Typing indicator: shown while the reply is running and has not
+            produced its first text token yet. */}
+        <AuiIf
+          condition={(s) => {
+            const message = s.message
+            if (message.role !== 'assistant') return false
+            if (message.status.type !== 'running') return false
+            return !message.content.some(
+              (part) => part.type === 'text' && part.text.trim() !== '',
+            )
+          }}
+        >
+          <output className={styles.typing} aria-label="Odin is typing">
+            <span className={styles.typingDot} />
+            <span className={styles.typingDot} />
+            <span className={styles.typingDot} />
+          </output>
+        </AuiIf>
+        <MessagePrimitive.Attachments>
+          {({ attachment }) => <AttachmentChip name={attachment.name} />}
+        </MessagePrimitive.Attachments>
+        <MessagePrimitive.Parts />
+      </div>
     </MessagePrimitive.Root>
   )
 }
@@ -51,7 +94,14 @@ export function ChatPanel() {
             <AuiIf condition={(s) => s.thread.isEmpty}>
               <p className={styles.emptyHint}>Ask Odin something…</p>
             </AuiIf>
-            <ThreadPrimitive.Messages components={{ Message: PlainMessage }} />
+            {/* Children render-fn form (the components form is deprecated):
+                role picks the layout; content updates flow through the
+                primitives inside each message component. */}
+            <ThreadPrimitive.Messages>
+              {({ message }) =>
+                message.role === 'user' ? <UserMessage /> : <AssistantMessage />
+              }
+            </ThreadPrimitive.Messages>
           </ThreadPrimitive.Viewport>
           <AuiIf condition={(s) => s.thread.isRunning}>
             <FocusComposerOnRun inputRef={inputRef} />
