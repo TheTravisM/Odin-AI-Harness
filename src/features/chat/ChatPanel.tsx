@@ -1,4 +1,9 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import {
+  useEffect,
+  useRef,
+  type ComponentPropsWithoutRef,
+  type RefObject,
+} from 'react'
 import {
   AuiIf,
   AssistantRuntimeProvider,
@@ -7,6 +12,8 @@ import {
   ThreadPrimitive,
   useLocalRuntime,
 } from '@assistant-ui/react'
+import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown'
+import remarkGfm from 'remark-gfm'
 import { ArrowDown, UserRound, Paperclip, Send, Square } from 'lucide-react'
 import { Logo } from '../../components/brand/Logo'
 import { attachmentAdapter, chatAdapter } from '../../services/chatAdapter'
@@ -16,8 +23,49 @@ function AttachmentChip({ name }: { name: string }) {
   return <span className={styles.attachmentChip}>{name}</span>
 }
 
-// Message bodies (step 15): raw text until step 17 adds markdown;
-// attachments render as name chips so the paperclip's output stays visible.
+// Markdown (step 17): assistant replies render as GitHub-flavored markdown.
+// Raw HTML stays unparsed on purpose — react-markdown escapes it, which is
+// what the step doc asks for. URLs go through react-markdown's default
+// sanitizer, and links additionally open in a new tab with noopener.
+function MarkdownLink({ children, ...rest }: ComponentPropsWithoutRef<'a'>) {
+  return (
+    <a {...rest} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  )
+}
+
+// Wide tables scroll inside their own box instead of stretching the bubble.
+function MarkdownTable({
+  children,
+  ...rest
+}: ComponentPropsWithoutRef<'table'>) {
+  return (
+    <div className={styles.tableScroll}>
+      <table {...rest}>{children}</table>
+    </div>
+  )
+}
+
+// Module-level identities keep the markdown renderer's memo comparisons happy.
+const remarkPlugins = [remarkGfm]
+const markdownComponents = { a: MarkdownLink, table: MarkdownTable }
+
+function Markdown() {
+  return (
+    <MarkdownTextPrimitive
+      className={styles.markdown}
+      remarkPlugins={remarkPlugins}
+      components={markdownComponents}
+    />
+  )
+}
+
+const assistantTextComponents = { Text: Markdown }
+
+// Message bodies (step 15): user text stays plain — only assistant replies
+// are markdown; attachments render as name chips so the paperclip's output
+// stays visible.
 
 function UserMessage() {
   return (
@@ -65,7 +113,7 @@ function AssistantMessage() {
         <MessagePrimitive.Attachments>
           {({ attachment }) => <AttachmentChip name={attachment.name} />}
         </MessagePrimitive.Attachments>
-        <MessagePrimitive.Parts />
+        <MessagePrimitive.Parts components={assistantTextComponents} />
       </div>
     </MessagePrimitive.Root>
   )

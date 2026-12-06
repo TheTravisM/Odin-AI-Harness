@@ -25,7 +25,7 @@ Next step = first unchecked box.
 - [x] [16 Scrolling](16-scrolling.md)
 
 ## Rich content
-- [ ] [17 Markdown](17-markdown.md)
+- [x] [17 Markdown](17-markdown.md)
 - [ ] [18 Code blocks](18-code-blocks.md)
 - [ ] [19 Message actions](19-message-actions.md)
 - [ ] [20 Errors and slow replies](20-errors-and-slow-replies.md)

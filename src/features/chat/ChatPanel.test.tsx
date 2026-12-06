@@ -93,6 +93,63 @@ describe('ChatPanel', () => {
     expect(assistantRow.querySelector(`.${styles.avatar}`)).not.toBeNull()
   })
 
+  it('renders assistant markdown with safe links and a scrollable table', async () => {
+    const { container } = render(<ChatPanel />)
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'hello' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    // The default reply demos markdown: bold, a link, a list and a table.
+    const link = await screen.findByRole(
+      'link',
+      { name: 'link' },
+      { timeout: 5000 },
+    )
+    // Links open in a new tab without leaking referrer or window handle.
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    const assistantRow = container.querySelector(`.${styles.assistantRow}`)
+    if (!assistantRow) throw new Error('assistant row not rendered')
+    expect(assistantRow.querySelector('strong')?.textContent).toBe('Odin')
+    // The stream is still mid-flight while these assertions run, so wait
+    // for each piece to arrive rather than trusting one early milestone.
+    await waitFor(
+      () => {
+        expect(assistantRow.querySelectorAll('li')).toHaveLength(2)
+      },
+      { timeout: 5000 },
+    )
+    // Wide tables live inside a wrapper that can scroll horizontally.
+    const tableWrap = await waitFor(
+      () => {
+        const wrap = container.querySelector(`.${styles.tableScroll}`)
+        if (!wrap) throw new Error('table wrapper not rendered yet')
+        return wrap
+      },
+      { timeout: 5000 },
+    )
+    expect(tableWrap.querySelector('table')).not.toBeNull()
+    expect(tableWrap.querySelectorAll('th')).toHaveLength(2)
+  })
+
+  it('renders fenced code blocks from the code scenario as pre > code', async () => {
+    const { container } = render(<ChatPanel />)
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'code' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    // The fence opens before its body streams in, so wait for the final
+    // text inside pre > code rather than the element alone.
+    await waitFor(
+      () => {
+        expect(container.querySelector('pre code')?.textContent).toContain(
+          'greet',
+        )
+      },
+      { timeout: 5000 },
+    )
+  })
+
   it('shows the typing indicator until the first token arrives', async () => {
     render(<ChatPanel />)
     // The `slow` scenario pauses 1200ms before its first word, which gives

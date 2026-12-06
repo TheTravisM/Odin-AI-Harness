@@ -47,7 +47,16 @@ const REPLIES: Record<Exclude<ScenarioId, 'error'>, string> = {
   default:
     "Hello! I'm **Odin**, running in mock mode.\n\n" +
     'I stream this reply word by word. Send `slow`, `error`, `code`, or `long` ' +
-    'to see the other scenarios.',
+    'to see the other scenarios.\n\n' +
+    // The markdown demo gives step 17's table, list and link styles
+    // something real to render in the default thread.
+    'Markdown works too — a [link](https://example.com), a short list,\n\n' +
+    '- **bold**, *italic*, and `inline code`\n' +
+    '- a second item\n\n' +
+    '| Feature | Status |\n' +
+    '| --- | --- |\n' +
+    '| Streaming | working |\n' +
+    '| Markdown | working |',
   slow:
     'This reply paused before its first word on purpose — the `slow` scenario ' +
     'exists so the running state and cancel button can be exercised.',
