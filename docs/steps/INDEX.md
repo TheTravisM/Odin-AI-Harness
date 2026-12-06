@@ -8,8 +8,8 @@ Next step = first unchecked box.
 - [x] [03 Install libraries](03-install-libraries.md)
 
 ## Foundation
-- [x] [04 Design tokens and base styles](04-design-tokens-and-base-styles.md)
-- [x] [05 Theme switcher](05-theme-switcher.md)
+- [ ] [04 Design tokens and base styles](04-design-tokens-and-base-styles.md)
+- [ ] [05 Theme switcher](05-theme-switcher.md)
 - [ ] [06 App shell layout](06-app-shell-layout.md)
 - [ ] [07 Collapsible sidebar](07-collapsible-sidebar.md)
 - [ ] [08 Shared UI wrappers](08-shared-ui-wrappers.md)
