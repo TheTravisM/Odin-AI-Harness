@@ -1,14 +1,67 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { motion } from 'motion/react'
+import { PanelLeft } from 'lucide-react'
+import SidebarDrawer from './features/sidebar/SidebarDrawer'
+import { useSidebarTransition } from './features/sidebar/sidebarMotion'
+import { getSidebarCollapsedWidthPx, getSidebarWidthPx } from './features/sidebar/sidebarWidth'
+import { useSidebarStore } from './features/sidebar/sidebarStore'
 import ThemeToggle from './features/theme/ThemeToggle'
 import { applyTheme, useThemeStore } from './features/theme/themeStore'
 import styles from './App.module.css'
 
+// Same boundary as the phone media query in App.module.css.
+const MOBILE_QUERY = '(max-width: 40rem)'
+
 function App() {
   const theme = useThemeStore((state) => state.theme)
+  const collapsed = useSidebarStore((state) => state.collapsed)
+  const toggleCollapsed = useSidebarStore((state) => state.toggleCollapsed)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const sidebarTransition = useSidebarTransition()
+  // Widths come from rem tokens; re-read them on resize so zoom or a changed
+  // root font-size keeps the animated collapse in sync.
+  const [sidebarWidths, setSidebarWidths] = useState(() => ({
+    expanded: getSidebarWidthPx(),
+    collapsed: getSidebarCollapsedWidthPx(),
+  }))
+
+  useEffect(() => {
+    const refreshWidths = () => {
+      setSidebarWidths((prev) => {
+        const next = {
+          expanded: getSidebarWidthPx(),
+          collapsed: getSidebarCollapsedWidthPx(),
+        }
+        return next.expanded === prev.expanded && next.collapsed === prev.collapsed
+          ? prev
+          : next
+      })
+    }
+    window.addEventListener('resize', refreshWidths)
+    return () => window.removeEventListener('resize', refreshWidths)
+  }, [])
 
   useEffect(() => {
     applyTheme(theme)
   }, [theme])
+
+  // Ctrl/Cmd+B collapses or expands the desktop sidebar, or toggles the
+  // mobile drawer (the viewport is checked at keypress time).
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'b') {
+        return
+      }
+      event.preventDefault()
+      if (window.matchMedia(MOBILE_QUERY).matches) {
+        setDrawerOpen((open) => !open)
+      } else {
+        toggleCollapsed()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [toggleCollapsed])
 
   return (
     <div className={styles.page}>
@@ -16,13 +69,38 @@ function App() {
         Skip to content
       </a>
       <div className={styles.card}>
-        <header className={styles.header}>
-          <h1 className={styles.wordmark}>Odin</h1>
-        </header>
-        {/* Sidebar region: collapse control arrives in step 07, thread list in step 20. */}
-        <aside className={styles.sidebar} aria-label="Sidebar" />
+        {/* Motion animates between the full width and the collapsed rail
+            (DESIGN.md allows motion for layout); the overflow clips the
+            column contents as the width shrinks. */}
+        <motion.div
+          className={styles.navColumn}
+          data-collapsed={collapsed ? '' : undefined}
+          initial={false}
+          animate={{ width: collapsed ? sidebarWidths.collapsed : sidebarWidths.expanded }}
+          transition={sidebarTransition}
+          inert={collapsed}
+        >
+          <header className={styles.header}>
+            <h1 className={styles.wordmark}>Odin</h1>
+          </header>
+          {/* Sidebar region: the drawer mirrors it on phones; the thread list
+              lands in step 20. */}
+          <aside id="sidebar" className={styles.sidebar} aria-label="Sidebar" />
+        </motion.div>
         <main id="main-content" className={styles.main}>
           <div className={styles.mainTop}>
+            <button
+              type="button"
+              className={styles.collapseToggle}
+              aria-label="Toggle sidebar"
+              aria-controls="sidebar"
+              aria-expanded={!collapsed}
+              title="Toggle sidebar (Ctrl+B or Cmd+B)"
+              onClick={toggleCollapsed}
+            >
+              <PanelLeft aria-hidden="true" size={18} />
+            </button>
+            <SidebarDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
             <ThemeToggle />
           </div>
           <div className={styles.chatColumn}>

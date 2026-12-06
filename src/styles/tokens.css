@@ -31,6 +31,9 @@
     --color-status-online: light-dark(oklch(74.1% 0.138 163.1), oklch(78% 0.14 160));
     /* Focus ring mirrors the accent family; meets 3:1 on surface and page. */
     --color-ring: light-dark(oklch(55.3% 0.092 175.6), oklch(72% 0.11 170));
+    /* Scrim dimming the page behind the mobile sidebar drawer; shares the
+       shadow hue family so both read as the same "deep mist". */
+    --color-overlay: light-dark(oklch(25% 0.02 255 / 0.35), oklch(10% 0.02 255 / 0.6));
 
     /* Spacing (4px base) */
     --space-2xs: 0.25rem;
@@ -75,5 +78,8 @@
     /* Layout */
     --content-width: 48rem;
     --sidebar-width: 17.5rem;
+    /* Collapsed rail: the sidebar shrinks to this strip instead of
+       vanishing, so step 10's icon nav has a home; the wordmark hides. */
+    --sidebar-collapsed-width: 3rem;
   }
 }

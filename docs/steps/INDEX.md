@@ -11,7 +11,7 @@ Next step = first unchecked box.
 - [x] [04 Design tokens and base styles](04-design-tokens-and-base-styles.md)
 - [x] [05 Theme switcher](05-theme-switcher.md)
 - [x] [06 App shell layout](06-app-shell-layout.md)
-- [ ] [07 Collapsible sidebar](07-collapsible-sidebar.md)
+- [x] [07 Collapsible sidebar](07-collapsible-sidebar.md)
 - [ ] [08 Shared UI wrappers](08-shared-ui-wrappers.md)
 - [ ] [09 Brand and icons](09-brand-and-icons.md)
 - [ ] [10 Sidebar navigation and status](10-sidebar-navigation-and-status.md)

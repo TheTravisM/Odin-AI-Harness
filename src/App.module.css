@@ -11,15 +11,26 @@
 
 .card {
   display: grid;
-  grid-template-areas:
-    'header main'
-    'sidebar main';
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'nav main';
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   height: 100%;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* The left column: wordmark header above the sidebar. Motion animates its
+   width for the collapse (DESIGN.md allows motion for layout); the overflow
+   clips the children as the column shrinks toward zero. min-width: 0 lets
+   the auto grid column follow the animated width past the wordmark's
+   min-content size. */
+.navColumn {
+  grid-area: nav;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   overflow: hidden;
 }
 
@@ -44,12 +55,18 @@
 /* The wordmark belongs to the sidebar column (DESIGN.md); the logo mark
    lands above it in step 09. The border-right continues the sidebar edge. */
 .header {
-  grid-area: header;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   padding: var(--space-lg) var(--space-lg) var(--space-sm);
   background: var(--color-sidebar);
   border-right: 1px solid var(--color-border);
+}
+
+/* Collapsed rail: the wordmark cannot fit the narrow strip, so it hides and
+   the aside (empty until step 10's icon nav) fills the rail. */
+.navColumn[data-collapsed] .header {
+  visibility: hidden;
 }
 
 .wordmark {
@@ -59,18 +76,38 @@
 }
 
 .sidebar {
-  grid-area: sidebar;
+  flex: 1;
   min-height: 0;
   overflow-y: auto;
   background: var(--color-sidebar);
   border-right: 1px solid var(--color-border);
 }
 
-/* Top-right of the main region: the theme pill (DESIGN.md). */
+/* Top-right of the main region: the sidebar toggle (desktop), the drawer
+   trigger (phones), and the theme pill (DESIGN.md). */
 .mainTop {
   display: flex;
   justify-content: flex-end;
+  gap: var(--space-2xs);
   padding: var(--space-sm) var(--space-lg) 0;
+}
+
+/* Desktop counterpart of the phone drawer trigger (SidebarDrawer.module.css);
+   hidden on phones, where the drawer stands in for the column. */
+.collapseToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.collapseToggle:hover {
+  color: var(--color-accent);
 }
 
 /* The chat column is a query container so its padding responds to its
@@ -112,28 +149,27 @@
 }
 
 /* Phones: the card fills the screen — no page margin, radius, or border.
-   One column; the sidebar stays hidden until step 07's collapse control
-   lands. Guarantees no horizontal scroll down to 320px. */
+   One column; the sidebar column and its toggle hide, and the drawer trigger
+   in .mainTop opens the sidebar as a dialog instead. Guarantees no horizontal
+   scroll down to 320px. */
 @media (max-width: 40rem) {
   .page {
     padding: 0;
   }
 
   .card {
-    grid-template-areas:
-      'header'
-      'main';
+    grid-template-areas: 'main';
     grid-template-columns: minmax(0, 1fr);
     border: 0;
     border-radius: 0;
     box-shadow: none;
   }
 
-  .header {
-    border-right: 0;
+  .navColumn {
+    display: none;
   }
 
-  .sidebar {
+  .collapseToggle {
     display: none;
   }
 }
