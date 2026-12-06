@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { History, Info, MessageCircle, Settings, Star } from 'lucide-react'
+import { Tooltip } from '../../components/ui/Tooltip'
 import AboutDialog from './AboutDialog'
+import { useSidebarStore } from './sidebarStore'
 import SettingsDialog from './SettingsDialog'
 import styles from './SidebarNav.module.css'
 
@@ -25,6 +27,7 @@ interface SidebarNavProps {
 export default function SidebarNav({ active, onSelect }: SidebarNavProps) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const collapsed = useSidebarStore((state) => state.collapsed)
 
   const handleClick = (id: NavId) => {
     if (id === 'settings') {
@@ -43,8 +46,8 @@ export default function SidebarNav({ active, onSelect }: SidebarNavProps) {
       <DiamondDivider />
       <nav aria-label="Primary">
         <ul className={styles.list}>
-          {ITEMS.map(({ id, label, Icon }) => (
-            <li key={id}>
+          {ITEMS.map(({ id, label, Icon }) => {
+            const item = (
               <button
                 type="button"
                 className={active === id ? `${styles.item} ${styles.itemActive}` : styles.item}
@@ -54,8 +57,15 @@ export default function SidebarNav({ active, onSelect }: SidebarNavProps) {
                 <Icon aria-hidden="true" size={18} strokeWidth={1.5} />
                 <span className={styles.label}>{label}</span>
               </button>
-            </li>
-          ))}
+            )
+            // The collapsed rail hides the labels visually, so the tooltip is
+            // the only visible name there; expanded, the label already shows.
+            return (
+              <li key={id}>
+                {collapsed ? <Tooltip label={label}>{item}</Tooltip> : item}
+              </li>
+            )
+          })}
         </ul>
       </nav>
       <DiamondDivider />

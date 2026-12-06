@@ -1,5 +1,6 @@
 import { Dialog } from '../../components/ui/Dialog'
 import { useThemeStore, type Theme } from '../theme/themeStore'
+import { usePrefersDark } from '../theme/usePrefersDark'
 import styles from './SidebarDialogs.module.css'
 
 interface SettingsDialogProps {
@@ -18,6 +19,7 @@ const THEME_LABELS: Record<Theme, string> = {
 export default function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
   const theme = useThemeStore((state) => state.theme)
   const setTheme = useThemeStore((state) => state.setTheme)
+  const prefersDark = usePrefersDark()
 
   return (
     <Dialog
@@ -40,7 +42,12 @@ export default function SettingsDialog({ open, onOpenChange }: SettingsDialogPro
           </label>
         ))}
       </fieldset>
-      <p className={styles.currentMode}>Current mode: {THEME_LABELS[theme]}</p>
+      <p className={styles.currentMode}>
+        Current mode: {THEME_LABELS[theme]}
+        {theme === 'system'
+          ? ` (resolves to ${THEME_LABELS[prefersDark ? 'dark' : 'light']})`
+          : ''}
+      </p>
     </Dialog>
   )
 }

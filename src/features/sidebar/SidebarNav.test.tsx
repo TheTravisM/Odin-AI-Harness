@@ -44,7 +44,7 @@ describe('SidebarNav', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     expect(await screen.findByRole('dialog', { name: 'Settings' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'System' })).toBeChecked()
-    expect(screen.getByText('Current mode: System')).toBeInTheDocument()
+    expect(screen.getByText(/Current mode: System \(resolves to (Light|Dark)\)/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('radio', { name: 'Dark' }))
     expect(useThemeStore.getState().theme).toBe('dark')
     expect(screen.getByText('Current mode: Dark')).toBeInTheDocument()

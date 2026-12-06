@@ -14,7 +14,7 @@ Next step = first unchecked box.
 - [x] [07 Collapsible sidebar](07-collapsible-sidebar.md)
 - [x] [08 Shared UI wrappers](08-shared-ui-wrappers.md)
 - [x] [09 Brand and icons](09-brand-and-icons.md)
-- [ ] [10 Sidebar navigation and status](10-sidebar-navigation-and-status.md)
+- [x] [10 Sidebar navigation and status](10-sidebar-navigation-and-status.md)
 - [ ] [11 Scenery background](11-scenery-background.md)
 
 ## Chat core
