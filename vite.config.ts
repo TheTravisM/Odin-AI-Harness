@@ -8,5 +8,10 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // Vitest stubs CSS imports to empty strings by default; let `?raw` CSS
+    // imports through so tests can read real stylesheet source.
+    css: {
+      include: [/[?&]raw(?:&|$)/],
+    },
   },
 })

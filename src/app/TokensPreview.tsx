@@ -10,13 +10,22 @@ const colorPairs = [
   { bg: 'var(--color-gold)', fg: 'var(--color-surface)', label: '--color-gold + --color-surface (decorative only)' },
 ] as const
 
+const outlineTokens = ['--color-border', '--color-ring'] as const
+
+const typeSamples = [
+  { token: '--text-xs', value: '0.75rem' },
+  { token: '--text-sm', value: '0.875rem' },
+  { token: '--text-lg', value: '1.25rem' },
+  { token: '--text-xl', value: '1.5rem' },
+] as const
+
 const spacings = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
 const radii = ['sm', 'md', 'lg', 'full'] as const
 const shadows = ['sm', 'md', 'lg'] as const
 
 export default function TokensPreview() {
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <section>
         <h2 className={styles.sectionTitle}>Colors</h2>
         <div className={styles.swatchGrid}>
@@ -31,12 +40,11 @@ export default function TokensPreview() {
           ))}
         </div>
         <div className={styles.swatchGrid}>
-          <div className={styles.outline} style={{ borderColor: 'var(--color-border)' }}>
-            --color-border
-          </div>
-          <div className={styles.outline} style={{ borderColor: 'var(--color-ring)' }}>
-            --color-ring
-          </div>
+          {outlineTokens.map((token) => (
+            <div key={token} className={styles.outline} style={{ borderColor: `var(${token})` }}>
+              {token}
+            </div>
+          ))}
         </div>
       </section>
 
@@ -45,10 +53,11 @@ export default function TokensPreview() {
         <p>UI text uses Inter Variable via --font-ui. The quick brown fox jumps over the lazy dog.</p>
         <p className={styles.display}>Display: Cinzel Variable — Odin AI (--font-display)</p>
         <p className={styles.mono}>Monospace: const token = '--color-accent'; (--font-mono)</p>
-        <p style={{ fontSize: 'var(--text-xs)' }}>--text-xs 0.75rem</p>
-        <p style={{ fontSize: 'var(--text-sm)' }}>--text-sm 0.875rem</p>
-        <p style={{ fontSize: 'var(--text-lg)' }}>--text-lg 1.25rem</p>
-        <p style={{ fontSize: 'var(--text-xl)' }}>--text-xl 1.5rem</p>
+        {typeSamples.map((sample) => (
+          <p key={sample.token} style={{ fontSize: `var(${sample.token})` }}>
+            {sample.token} {sample.value}
+          </p>
+        ))}
       </section>
 
       <section>
@@ -91,6 +100,6 @@ export default function TokensPreview() {
           Fast 120ms / normal 180ms / slow 250ms. Everything respects prefers-reduced-motion.
         </p>
       </section>
-    </main>
+    </div>
   )
 }
