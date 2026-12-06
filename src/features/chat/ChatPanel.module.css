@@ -1,5 +1,6 @@
-/* Plain thread + minimal composer (step 13). The composer's real design and
-   the empty-state dressing land in steps 14 and 24. */
+/* Thread + composer (steps 13-14). The composer follows DESIGN.md: a fully
+   rounded pill with a 1.5px teal border — paperclip left, input middle, round
+   teal send button right. */
 
 .panel {
   display: flex;
@@ -31,31 +32,66 @@
   padding-block: var(--space-2xs);
 }
 
+/* Attachment name chips — shown in the composer before send and on the
+   message afterwards (the mock adapter ignores their content). */
+.attachmentChip {
+  display: inline-block;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-on-accent-soft);
+  font-size: var(--text-xs);
+}
+
 .composer {
   display: flex;
   flex-shrink: 0;
-  align-items: flex-end;
+  flex-direction: column;
   gap: var(--space-2xs);
   padding: var(--space-sm) 0 var(--space-md);
-  border-top: 1px solid var(--color-border);
+}
+
+.composerRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-full);
+}
+
+/* The pill carries the focus ring so the ring follows the whole control
+   instead of the bare textarea inside it. */
+.composerRow:focus-within {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* AttachmentDropzone sets data-dragging while a file hovers the pill. */
+.composerRow[data-dragging] {
+  background: var(--color-accent-soft);
 }
 
 .input {
   flex: 1;
-  min-height: 2.5rem;
+  min-width: 0;
+  min-height: 2.25rem;
   resize: none;
-  padding: var(--space-xs) var(--space-sm);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  padding: var(--space-2xs) var(--space-xs);
+  background: transparent;
+  border: 0;
 }
 
 .input::placeholder {
   color: var(--color-placeholder);
 }
 
-/* The send circle keeps 4.5:1 against --color-surface in both schemes:
-   dark teal with near-white text in light, light mint with near-black in dark. */
+.input:focus-visible {
+  outline: none;
+}
+
+.attach,
 .send,
 .stop {
   display: grid;
@@ -65,9 +101,25 @@
   height: 2.5rem;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--color-accent-strong);
-  color: var(--color-surface);
   cursor: pointer;
+}
+
+.attach {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.attach:hover {
+  color: var(--color-accent-strong);
+}
+
+/* DESIGN.md: the send button uses --color-accent-fill. Its glyph is a
+   graphic, so the 3:1 non-text contrast bar applies: --color-surface text
+   passes on the fill in both schemes. */
+.send,
+.stop {
+  background: var(--color-accent-fill);
+  color: var(--color-surface);
 }
 
 /* The library disables Send while the composer is empty or a run is active;

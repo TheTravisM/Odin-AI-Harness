@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { attachmentAdapter } from '../../services/chatAdapter'
 import { ChatPanel } from './ChatPanel'
+import styles from './ChatPanel.module.css'
 
 describe('ChatPanel', () => {
   it('shows the empty hint and composer before the first message', () => {
     render(<ChatPanel />)
     expect(screen.getByText('Ask Odin something…')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveAttribute(
+      'placeholder',
+      'Type your message...',
+    )
+    expect(screen.getByRole('button', { name: 'Add attachment' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Send message' })).toBeInTheDocument()
   })
 
@@ -24,6 +30,53 @@ describe('ChatPanel', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Stop generating' })).toBeInTheDocument()
     })
+  })
+
+  it('focuses the composer when a run starts', async () => {
+    render(<ChatPanel />)
+    const input = screen.getByRole('textbox', { name: 'Message' })
+    fireEvent.change(input, { target: { value: 'hello' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    // The library never refocuses the textarea after send, so the app does.
+    await waitFor(() => {
+      expect(input).toHaveFocus()
+    })
+  })
+
+  it('adds an attachment picked with the paperclip', async () => {
+    render(<ChatPanel />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add attachment' }))
+    // The library appends a hidden file input to <body>; take the newest one.
+    const inputs = document.querySelectorAll('input[type="file"]')
+    const input = inputs[inputs.length - 1]
+    expect(input).not.toBeNull()
+    // The picker is filtered by the attachment adapter's accept string.
+    expect(input).toHaveAttribute('accept', attachmentAdapter.accept)
+    Object.defineProperty(input, 'files', {
+      value: [new File(['hello'], 'note.txt', { type: 'text/plain' })],
+    })
+    fireEvent.change(input)
+    await waitFor(() => {
+      expect(screen.getByText('note.txt')).toBeInTheDocument()
+    })
+  })
+
+  it('accepts a file dragged onto the composer', async () => {
+    const { container } = render(<ChatPanel />)
+    // Vitest stubs CSS modules with a hash proxy, so the rendered class is
+    // styles.composerRow; querying by it finds the AttachmentDropzone div.
+    const dropzone = container.querySelector<HTMLElement>(`.${styles.composerRow}`)
+    if (!dropzone) throw new Error('AttachmentDropzone not rendered')
+    const dataTransfer = { types: ['Files'], files: [] as File[] }
+    fireEvent.dragEnter(dropzone, { dataTransfer })
+    expect(dropzone).toHaveAttribute('data-dragging')
+    dataTransfer.files = [new File(['hello'], 'note.txt', { type: 'text/plain' })]
+    fireEvent.drop(dropzone, { dataTransfer })
+    await waitFor(() => {
+      expect(screen.getByText('note.txt')).toBeInTheDocument()
+    })
+    fireEvent.dragLeave(dropzone)
+    expect(dropzone).not.toHaveAttribute('data-dragging')
   })
 
   it('halts the stream when Stop is clicked mid-run', async () => {
