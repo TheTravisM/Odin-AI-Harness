@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
@@ -9,7 +8,6 @@ import {
 import {
   AuiIf,
   ActionBarPrimitive,
-  AssistantRuntimeProvider,
   BranchPickerPrimitive,
   ComposerPrimitive,
   ErrorPrimitive,
@@ -17,13 +15,7 @@ import {
   ThreadPrimitive,
   useAui,
   useAuiState,
-  useLocalRuntime,
-  useRemoteThreadListRuntime,
 } from '@assistant-ui/react'
-import {
-  createLocalStorageAdapter,
-  createSimpleTitleAdapter,
-} from '@assistant-ui/core/react'
 import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown'
 import remarkGfm from 'remark-gfm'
 import {
@@ -41,8 +33,6 @@ import {
   X,
 } from 'lucide-react'
 import { Logo } from '../../components/brand/Logo'
-import { attachmentAdapter, chatAdapter } from '../../services/chatAdapter'
-import { createThreadStorage } from '../../services/threadStorage'
 import { CodeBlockHeader, CodeBlockHighlighter } from './CodeBlock'
 import styles from './ChatPanel.module.css'
 
@@ -424,121 +414,94 @@ function FocusComposerOnRun({ inputRef }: { inputRef: RefObject<HTMLTextAreaElem
   return null
 }
 
-// Step 21: conversations persist to localStorage through the thread-list
-// adapter. The `odin:` prefix keeps the keys out of anyone else's storage,
-// and the adapter reference must stay stable across renders — a new object
-// counts as a different store and cancels in-flight mutations — so it is
-// built exactly once. Storage that refuses persistence degrades to an
-// in-memory map for the session (see services/threadStorage).
-const THREAD_STORAGE_PREFIX = 'odin:'
-
-export function ChatPanel({ threadId }: { threadId?: string } = {}) {
-  const listAdapter = useMemo(
-    () =>
-      createLocalStorageAdapter({
-        storage: createThreadStorage(),
-        prefix: THREAD_STORAGE_PREFIX,
-        titleGenerator: createSimpleTitleAdapter(),
-      }),
-    [],
-  )
-  // `threadId` picks the thread to display; `undefined` starts a new one.
-  // The thread-list UI is step 22 — until then this prop is the
-  // programmatic reopen path (and what the reload tests exercise).
-  const runtime = useRemoteThreadListRuntime({
-    runtimeHook: () =>
-      useLocalRuntime(chatAdapter, {
-        adapters: { attachments: attachmentAdapter },
-      }),
-    adapter: listAdapter,
-    threadId,
-  })
+// Step 22: the runtime (and its AssistantRuntimeProvider) lives in App so
+// the sidebar thread list shares the same store; ChatPanel only renders the
+// conversation UI against the runtime context.
+export function ChatPanel() {
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   return (
-    <AssistantRuntimeProvider runtime={runtime}>
-      <div className={styles.panel}>
-        <ThreadPrimitive.Root className={styles.thread}>
-          {/* Step 16: the wrapper is the positioning context. The button
-              sits outside the scrolling viewport so it floats instead of
-              scrolling away with the content. */}
-          <div className={styles.threadArea}>
-            <ThreadPrimitive.Viewport className={styles.viewport}>
-              <AuiIf condition={(s) => s.thread.isEmpty}>
-                <p className={styles.emptyHint}>Ask Odin something…</p>
-              </AuiIf>
-              {/* Children render-fn form (the components form is deprecated):
-                  role picks the layout; content updates flow through the
-                  primitives inside each message component. */}
-              <ThreadPrimitive.Messages>
-                {({ message }) =>
-                  message.role === 'user' ? <UserMessage /> : <AssistantMessage />
-                }
-              </ThreadPrimitive.Messages>
-            </ThreadPrimitive.Viewport>
-            {/* ScrollToBottom stays mounted but disables itself (and the
-                CSS fades it out) while the viewport is pinned to the
-                bottom; it appears once the user scrolls up and jumps back
-                down on click. Auto-scroll is the viewport default, and its
-                follow controller drops following as soon as the user
-                scrolls away — streaming never overrides an upward scroll. */}
-            <ThreadPrimitive.ScrollToBottom
-              className={styles.scrollToBottom}
-              aria-label="Scroll to bottom"
-              title="Scroll to bottom"
-              behavior="smooth"
+    <div className={styles.panel}>
+      <ThreadPrimitive.Root className={styles.thread}>
+        {/* Step 16: the wrapper is the positioning context. The button
+            sits outside the scrolling viewport so it floats instead of
+            scrolling away with the content. */}
+        <div className={styles.threadArea}>
+          <ThreadPrimitive.Viewport className={styles.viewport}>
+            <AuiIf condition={(s) => s.thread.isEmpty}>
+              <p className={styles.emptyHint}>Ask Odin something…</p>
+            </AuiIf>
+            {/* Children render-fn form (the components form is deprecated):
+                role picks the layout; content updates flow through the
+                primitives inside each message component. */}
+            <ThreadPrimitive.Messages>
+              {({ message }) =>
+                message.role === 'user' ? <UserMessage /> : <AssistantMessage />
+              }
+            </ThreadPrimitive.Messages>
+          </ThreadPrimitive.Viewport>
+          {/* ScrollToBottom stays mounted but disables itself (and the
+              CSS fades it out) while the viewport is pinned to the
+              bottom; it appears once the user scrolls up and jumps back
+              down on click. Auto-scroll is the viewport default, and its
+              follow controller drops following as soon as the user
+              scrolls away — streaming never overrides an upward scroll. */}
+          <ThreadPrimitive.ScrollToBottom
+            className={styles.scrollToBottom}
+            aria-label="Scroll to bottom"
+            title="Scroll to bottom"
+            behavior="smooth"
+          >
+            <ArrowDown aria-hidden="true" size={16} />
+          </ThreadPrimitive.ScrollToBottom>
+        </div>
+        <AuiIf condition={(s) => s.thread.isRunning}>
+          <FocusComposerOnRun inputRef={inputRef} />
+        </AuiIf>
+        <ComposerPrimitive.Root className={styles.composer}>
+          <ComposerPrimitive.Attachments>
+            {({ attachment }) => <AttachmentChip name={attachment.name} />}
+          </ComposerPrimitive.Attachments>
+          {/* DESIGN.md: fully rounded pill, 1.5px teal border, paperclip
+              left, input middle, round teal send button right. Enter sends
+              and Shift+Enter adds a newline (the library's default).
+              AttachmentDropzone highlights the pill and accepts files
+              dropped onto it while dragging. */}
+          <ComposerPrimitive.AttachmentDropzone className={styles.composerRow}>
+            <ComposerPrimitive.AddAttachment
+              className={styles.attach}
+              aria-label="Add attachment"
+              title="Add attachment"
             >
-              <ArrowDown aria-hidden="true" size={16} />
-            </ThreadPrimitive.ScrollToBottom>
-          </div>
-          <AuiIf condition={(s) => s.thread.isRunning}>
-            <FocusComposerOnRun inputRef={inputRef} />
-          </AuiIf>
-          <ComposerPrimitive.Root className={styles.composer}>
-            <ComposerPrimitive.Attachments>
-              {({ attachment }) => <AttachmentChip name={attachment.name} />}
-            </ComposerPrimitive.Attachments>
-            {/* DESIGN.md: fully rounded pill, 1.5px teal border, paperclip
-                left, input middle, round teal send button right. Enter sends
-                and Shift+Enter adds a newline (the library's default).
-                AttachmentDropzone highlights the pill and accepts files
-                dropped onto it while dragging. */}
-            <ComposerPrimitive.AttachmentDropzone className={styles.composerRow}>
-              <ComposerPrimitive.AddAttachment
-                className={styles.attach}
-                aria-label="Add attachment"
-                title="Add attachment"
+              <Paperclip aria-hidden="true" size={18} />
+            </ComposerPrimitive.AddAttachment>
+            <ComposerPrimitive.Input
+              ref={inputRef}
+              className={styles.input}
+              aria-label="Message"
+              placeholder="Type your message..."
+            />
+            <AuiIf condition={(s) => !s.thread.isRunning}>
+              <ComposerPrimitive.Send
+                className={styles.send}
+                aria-label="Send message"
+                title="Send message"
               >
-                <Paperclip aria-hidden="true" size={18} />
-              </ComposerPrimitive.AddAttachment>
-              <ComposerPrimitive.Input
-                ref={inputRef}
-                className={styles.input}
-                aria-label="Message"
-                placeholder="Type your message..."
-              />
-              <AuiIf condition={(s) => !s.thread.isRunning}>
-                <ComposerPrimitive.Send
-                  className={styles.send}
-                  aria-label="Send message"
-                  title="Send message"
-                >
-                  <Send aria-hidden="true" size={16} />
-                </ComposerPrimitive.Send>
-              </AuiIf>
-              <AuiIf condition={(s) => s.thread.isRunning}>
-                <ComposerPrimitive.Cancel
-                  className={styles.stop}
-                  aria-label="Stop generating"
-                  title="Stop generating"
-                >
-                  <Square aria-hidden="true" size={14} />
-                </ComposerPrimitive.Cancel>
-              </AuiIf>
-            </ComposerPrimitive.AttachmentDropzone>
-          </ComposerPrimitive.Root>
-        </ThreadPrimitive.Root>
-      </div>
-    </AssistantRuntimeProvider>
+                <Send aria-hidden="true" size={16} />
+              </ComposerPrimitive.Send>
+            </AuiIf>
+            <AuiIf condition={(s) => s.thread.isRunning}>
+              <ComposerPrimitive.Cancel
+                className={styles.stop}
+                aria-label="Stop generating"
+                title="Stop generating"
+              >
+                <Square aria-hidden="true" size={14} />
+              </ComposerPrimitive.Cancel>
+            </AuiIf>
+          </ComposerPrimitive.AttachmentDropzone>
+        </ComposerPrimitive.Root>
+      </ThreadPrimitive.Root>
+    </div>
   )
 }

@@ -47,3 +47,11 @@ button.trigger {
   color: var(--color-text);
 }
 
+/* Step 22: nav + thread list share the drawer body; the list can outgrow
+   the viewport, so this region scrolls instead of the whole drawer. */
+.drawerContent {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+

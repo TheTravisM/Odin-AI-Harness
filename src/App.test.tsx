@@ -5,6 +5,7 @@ import {
   screen,
   waitFor,
   waitForElementToBeRemoved,
+  within,
 } from '@testing-library/react'
 import App from './App'
 import { getSidebarWidthPx } from './features/sidebar/sidebarWidth'
@@ -18,9 +19,26 @@ vi.mock('./features/sidebar/sidebarWidth', () => ({
   getSidebarCollapsedWidthPx: vi.fn<() => number>(() => 48),
 }))
 
+// Step 22: a seeded conversation in the thread-list storage shape, so the
+// URL-restore and drawer tests have something to open.
+function seedThreads(threads: Array<{ remoteId: string; title: string }>) {
+  localStorage.setItem(
+    'odin:threads',
+    JSON.stringify(
+      threads.map(({ remoteId, title }) => ({
+        remoteId,
+        status: 'regular',
+        title,
+      })),
+    ),
+  )
+}
+
 describe('App', () => {
   beforeEach(() => {
     localStorage.clear()
+    // The active thread rides in the URL; start each test from a clean one.
+    window.history.replaceState(null, '', '/')
     useSidebarStore.setState({ collapsed: false })
   })
 
@@ -56,14 +74,73 @@ describe('App', () => {
     expect(document.getElementById('main-content')?.querySelector('svg')).not.toBeNull()
   })
 
-  it('swaps the main view for a placeholder when History is selected', () => {
+  it('reveals the thread list in the sidebar when History is selected', async () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'History' }))
-    expect(screen.getByRole('heading', { name: 'History' })).toBeInTheDocument()
+    // Step 22: History keeps the chat mounted (switching threads keeps the
+    // conversation in view) and puts the list in the sidebar instead of a
+    // placeholder panel.
+    expect(
+      screen.getByRole('textbox', { name: 'Message' }),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: 'New thread' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('No conversations yet.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'History' })).toHaveAttribute(
       'aria-current',
       'page',
     )
+  })
+
+  it('restores the thread named in the URL on load', async () => {
+    seedThreads([{ remoteId: 't1', title: 'Trip plan' }])
+    window.history.replaceState(null, '', '/?thread=t1')
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'History' }))
+    // The runtime opens the URL's thread, so its row reports as current.
+    const item = await screen.findByRole('button', { name: 'Trip plan' })
+    expect(item.closest('[data-active="true"]')).not.toBeNull()
+  })
+
+  it('drops the thread param when the URL names a thread storage does not know', async () => {
+    seedThreads([{ remoteId: 't1', title: 'Trip plan' }])
+    // A URL can outlive its thread: the id names a deleted conversation.
+    window.history.replaceState(null, '', '/?thread=nope')
+    render(<App />)
+    // The stale id is not adopted; the param is dropped so the address bar
+    // stops pointing at a thread that no longer exists.
+    await waitFor(() => {
+      expect(window.location.search).not.toContain('thread=')
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'History' }))
+    // The chat starts fresh and the real list still loads normally.
+    expect(await screen.findByRole('button', { name: 'Trip plan' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument()
+  })
+
+  it('clears the thread param when the open conversation is deleted', async () => {
+    seedThreads([{ remoteId: 't1', title: 'Trip plan' }])
+    window.history.replaceState(null, '', '/?thread=t1')
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'History' }))
+    const item = await screen.findByRole('button', { name: 'Trip plan' })
+    expect(item.closest('[data-active="true"]')).not.toBeNull()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Delete conversation: Trip plan' }),
+    )
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Delete conversation?',
+    })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }))
+    // Deleting the open thread switches the runtime to a new draft, which
+    // settles through the controlled loop and clears the URL with it.
+    await waitFor(() => {
+      expect(window.location.search).not.toContain('thread=')
+    })
+    expect(
+      screen.queryByRole('button', { name: 'Trip plan' }),
+    ).not.toBeInTheDocument()
   })
 
   it('exposes the sidebar toggle as a disclosure control', () => {
@@ -142,5 +219,25 @@ describe('App', () => {
     expect(await screen.findByRole('dialog', { name: 'Sidebar' })).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'b', ctrlKey: true })
     await waitForElementToBeRemoved(() => screen.queryByRole('dialog'), { timeout: 2000 })
+  })
+
+  it('closes the mobile drawer when a conversation is opened', async () => {
+    stubMatchMedia(true)
+    seedThreads([{ remoteId: 't1', title: 'Trip plan' }])
+    render(<App />)
+    fireEvent.keyDown(window, { key: 'b', ctrlKey: true })
+    const drawer = await screen.findByRole('dialog', { name: 'Sidebar' })
+    // The drawer carries the same nav + thread list as the desktop column.
+    fireEvent.click(within(drawer).getByRole('button', { name: 'History' }))
+    const item = await within(drawer).findByRole('button', { name: 'Trip plan' })
+    fireEvent.click(item)
+    await waitForElementToBeRemoved(
+      () => screen.queryByRole('dialog', { name: 'Sidebar' }),
+      { timeout: 2000 },
+    )
+    // The opened thread is settled and mirrored to the URL.
+    await waitFor(() => {
+      expect(window.location.search).toContain('thread=t1')
+    })
   })
 })

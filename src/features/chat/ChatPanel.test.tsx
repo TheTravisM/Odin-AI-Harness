@@ -7,7 +7,9 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
+import { AssistantRuntimeProvider } from '@assistant-ui/react'
 import { attachmentAdapter } from '../../services/chatAdapter'
+import { useOdinRuntime } from '../threads/useOdinRuntime'
 import { ChatPanel, TypingIndicator } from './ChatPanel'
 import styles from './ChatPanel.module.css'
 
@@ -80,9 +82,24 @@ async function sendAndWaitForReply(text: string) {
   await awaitRunToSettle()
 }
 
+// Step 22 moved the runtime (and its provider) up to App so the sidebar
+// thread list shares one store; the tests mirror that composition with a
+// small harness instead of relying on ChatPanel to build its own runtime.
+function renderChatPanel(props: { threadId?: string } = {}) {
+  function Harness() {
+    const runtime = useOdinRuntime(props.threadId)
+    return (
+      <AssistantRuntimeProvider runtime={runtime}>
+        <ChatPanel />
+      </AssistantRuntimeProvider>
+    )
+  }
+  return render(<Harness />)
+}
+
 describe('ChatPanel', () => {
   it('shows the empty hint and composer before the first message', async () => {
-    render(<ChatPanel />)
+    renderChatPanel()
     // Step 21: the thread list resolves asynchronously, so the empty hint
     // appears a tick after mount instead of in the very first paint.
     await waitFor(() => {
@@ -97,7 +114,7 @@ describe('ChatPanel', () => {
   })
 
   it('streams a reply when a message is sent', async () => {
-    render(<ChatPanel />)
+    renderChatPanel()
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
       target: { value: 'hello' },
     })
@@ -113,7 +130,7 @@ describe('ChatPanel', () => {
   })
 
   it('gives user and assistant messages distinct layouts', async () => {
-    const { container } = render(<ChatPanel />)
+    const { container } = renderChatPanel()
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
       target: { value: 'hello' },
     })
@@ -137,7 +154,7 @@ describe('ChatPanel', () => {
   })
 
   it('renders assistant markdown with safe links and a scrollable table', async () => {
-    const { container } = render(<ChatPanel />)
+    const { container } = renderChatPanel()
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
       target: { value: 'hello' },
     })
@@ -176,7 +193,7 @@ describe('ChatPanel', () => {
   })
 
   it('renders fenced code blocks from the code scenario as pre > code', async () => {
-    const { container } = render(<ChatPanel />)
+    const { container } = renderChatPanel()
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
       target: { value: 'code' },
     })
@@ -221,7 +238,7 @@ describe('ChatPanel', () => {
       value: { writeText },
     })
     try {
-      const { container } = render(<ChatPanel />)
+      const { container } = renderChatPanel()
       fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
         target: { value: 'code' },
       })
@@ -253,7 +270,7 @@ describe('ChatPanel', () => {
   })
 
   it('shows the typing indicator until the first token arrives', async () => {
-    render(<ChatPanel />)
+    renderChatPanel()
     // The `slow` scenario pauses 1200ms before its first word, which gives
     // the indicator a wide, deterministic window.
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
@@ -275,7 +292,7 @@ describe('ChatPanel', () => {
   })
 
   it('focuses the composer when a run starts', async () => {
-    render(<ChatPanel />)
+    renderChatPanel()
     const input = screen.getByRole('textbox', { name: 'Message' })
     fireEvent.change(input, { target: { value: 'hello' } })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
@@ -286,7 +303,7 @@ describe('ChatPanel', () => {
   })
 
   it('adds an attachment picked with the paperclip', async () => {
-    render(<ChatPanel />)
+    renderChatPanel()
     fireEvent.click(screen.getByRole('button', { name: 'Add attachment' }))
     // The library appends a hidden file input to <body>; take the newest one.
     const inputs = document.querySelectorAll('input[type="file"]')
@@ -304,7 +321,7 @@ describe('ChatPanel', () => {
   })
 
   it('accepts a file dragged onto the composer', async () => {
-    const { container } = render(<ChatPanel />)
+    const { container } = renderChatPanel()
     // Vitest stubs CSS modules with a hash proxy, so the rendered class is
     // styles.composerRow; querying by it finds the AttachmentDropzone div.
     const dropzone = container.querySelector<HTMLElement>(`.${styles.composerRow}`)
@@ -322,7 +339,7 @@ describe('ChatPanel', () => {
   })
 
   it('reveals a scroll-to-bottom button when the user scrolls up', async () => {
-    const { container } = render(<ChatPanel />)
+    const { container } = renderChatPanel()
     const viewport = container.querySelector<HTMLElement>(`.${styles.viewport}`)
     if (!viewport) throw new Error('viewport not rendered')
     const { metrics } = stubViewportMetrics(viewport, {
@@ -350,7 +367,7 @@ describe('ChatPanel', () => {
   })
 
   it('does not fight the user scroll during a stream', async () => {
-    const { container } = render(<ChatPanel />)
+    const { container } = renderChatPanel()
     const viewport = container.querySelector<HTMLElement>(`.${styles.viewport}`)
     if (!viewport) throw new Error('viewport not rendered')
     // The `long` scenario streams ~120 words — long enough to keep tokens
@@ -387,7 +404,7 @@ describe('ChatPanel', () => {
   })
 
   it('halts the stream when Stop is clicked mid-run', async () => {
-    render(<ChatPanel />)
+    renderChatPanel()
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
       target: { value: 'hello' },
     })
@@ -417,7 +434,7 @@ describe('ChatPanel', () => {
   })
 
   it('surfaces an error with retry for the error scenario', async () => {
-    render(<ChatPanel />)
+    renderChatPanel()
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
       target: { value: 'error' },
     })
@@ -435,7 +452,7 @@ describe('ChatPanel', () => {
   })
 
   it('re-runs the failed turn when the error notice is retried', async () => {
-    const { container } = render(<ChatPanel />)
+    const { container } = renderChatPanel()
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
       target: { value: 'error' },
     })
@@ -465,7 +482,7 @@ describe('ChatPanel', () => {
   })
 
   it('shows a Still working notice after 5s without output', async () => {
-    render(<ChatPanel />)
+    renderChatPanel()
     // The `wait` scenario stalls 6s before its first word — past the 5s
     // "Still working" threshold — so the notice is reachable by keyword.
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
@@ -499,7 +516,7 @@ describe('ChatPanel', () => {
       value: { writeText },
     })
     try {
-      const { container } = render(<ChatPanel />)
+      const { container } = renderChatPanel()
       await sendAndWaitForReply('hello')
       const assistantRow = container.querySelector<HTMLElement>(
         `.${styles.assistantRow}`,
@@ -536,7 +553,7 @@ describe('ChatPanel', () => {
   })
 
   it('edits a user message into a switchable version', async () => {
-    const { container } = render(<ChatPanel />)
+    const { container } = renderChatPanel()
     await sendAndWaitForReply('hello')
     const userRow = container.querySelector<HTMLElement>(`.${styles.userRow}`)
     if (!userRow) throw new Error('user row not rendered')
@@ -594,7 +611,7 @@ describe('ChatPanel', () => {
   }, 15000)
 
   it('retries an assistant reply into a switchable version', async () => {
-    const { container } = render(<ChatPanel />)
+    const { container } = renderChatPanel()
     await sendAndWaitForReply('hello')
     const assistantRow = container.querySelector<HTMLElement>(
       `.${styles.assistantRow}`,
@@ -657,7 +674,7 @@ describe('ChatPanel', () => {
   }, 15000)
 
   it('cancels an edit without creating a version', async () => {
-    const { container } = render(<ChatPanel />)
+    const { container } = renderChatPanel()
     await sendAndWaitForReply('hello')
     const userRow = container.querySelector<HTMLElement>(`.${styles.userRow}`)
     if (!userRow) throw new Error('user row not rendered')
@@ -686,7 +703,7 @@ describe('ChatPanel', () => {
   }, 10000)
 
   it('cancels an edit with the Escape key', async () => {
-    const { container } = render(<ChatPanel />)
+    const { container } = renderChatPanel()
     await sendAndWaitForReply('hello')
     const userRow = container.querySelector<HTMLElement>(`.${styles.userRow}`)
     if (!userRow) throw new Error('user row not rendered')
@@ -717,7 +734,7 @@ describe('ChatPanel', () => {
   }, 10000)
 
   it('hides the message actions while a reply is running', async () => {
-    const { container } = render(<ChatPanel />)
+    const { container } = renderChatPanel()
     // The `slow` scenario pauses 1200ms, a wide window to observe the
     // hidden-while-running state.
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
@@ -795,7 +812,7 @@ describe('thread persistence', () => {
   }
 
   it('saves threads and messages under the odin: prefix', async () => {
-    const { unmount } = render(<ChatPanel />)
+    const { unmount } = renderChatPanel()
     await sendAndWaitForReply('hello')
     unmount()
     const thread = await waitForStoredThread()
@@ -810,14 +827,14 @@ describe('thread persistence', () => {
   })
 
   it('restores a saved thread when reopened by id after a reload', async () => {
-    const { unmount } = render(<ChatPanel />)
+    const { unmount } = renderChatPanel()
     await sendAndWaitForReply('hello')
     unmount()
     const thread = await waitForStoredThread()
     // Simulate a page reload: the runtime is brand new, storage survives.
     // Passing the saved id makes the runtime reopen that thread instead of
-    // starting a new one (the thread-list UI arrives in step 22).
-    const reopened = render(<ChatPanel threadId={thread.remoteId} />)
+    // starting a new one (App mirrors this id to the URL in step 22).
+    const reopened = renderChatPanel({ threadId: thread.remoteId })
     await waitFor(
       () => {
         const userRow = reopened.container.querySelector<HTMLElement>(

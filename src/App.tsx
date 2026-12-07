@@ -1,17 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { motion } from 'motion/react'
+import { AssistantRuntimeProvider } from '@assistant-ui/react'
 import { PanelLeft } from 'lucide-react'
 import { MountainScenery, PineScenery } from './app/Scenery'
 import { ChatPanel } from './features/chat/ChatPanel'
 import { Logo } from './components/brand/Logo'
 import { IconButton } from './components/ui/IconButton'
+import SidebarContent from './features/sidebar/SidebarContent'
 import SidebarDrawer from './features/sidebar/SidebarDrawer'
-import SidebarNav, { type NavId } from './features/sidebar/SidebarNav'
+import { type NavId } from './features/sidebar/SidebarNav'
 import { useMotionTransition } from './components/ui/motion'
 import { getSidebarCollapsedWidthPx, getSidebarWidthPx } from './features/sidebar/sidebarWidth'
 import { useSidebarStore } from './features/sidebar/sidebarStore'
 import ThemeToggle from './features/theme/ThemeToggle'
 import { applyTheme, useThemeStore } from './features/theme/themeStore'
+import { useOdinRuntime } from './features/threads/useOdinRuntime'
+import {
+  readThreadIdFromUrl,
+  threadIdExists,
+  writeThreadIdToUrl,
+} from './features/threads/threadUrl'
 import styles from './App.module.css'
 
 // Same boundary as the phone media query in App.module.css.
@@ -22,10 +30,38 @@ function App() {
   const collapsed = useSidebarStore((state) => state.collapsed)
   const toggleCollapsed = useSidebarStore((state) => state.toggleCollapsed)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  // Nav selection doubles as the main view: History/Saved swap the chat
-  // column for placeholder panels until their real views land.
+  // Step 22: the active thread rides in the URL so a reload restores the
+  // conversation; the runtime treats threadId as controlled state and emits
+  // changes through onThreadIdChange (never for changes it did not make).
+  // A URL can outlive its thread, so the id is only adopted when the stored
+  // list still knows it — a stale id drops the param and starts a new chat.
+  const [threadId, setThreadId] = useState<string | undefined>(() => {
+    const fromUrl = readThreadIdFromUrl()
+    if (fromUrl !== undefined && !threadIdExists(fromUrl)) {
+      writeThreadIdToUrl(undefined)
+      return undefined
+    }
+    return fromUrl
+  })
+  const handleThreadIdChange = useCallback((id: string | undefined) => {
+    setThreadId(id)
+    writeThreadIdToUrl(id)
+  }, [])
+  const runtime = useOdinRuntime(threadId, handleThreadIdChange)
+  // Nav selection doubles as the main view: History keeps the chat mounted
+  // and reveals the thread list in the sidebar (step 22); Saved swaps the
+  // chat column for a placeholder until step 23.
   const [activeNav, setActiveNav] = useState<NavId>('new-chat')
-  const view = activeNav === 'history' || activeNav === 'saved' ? activeNav : 'chat'
+  const view = activeNav === 'saved' ? 'saved' : 'chat'
+  const handleNavSelect = useCallback((id: NavId) => {
+    setActiveNav(id)
+    if (id === 'new-chat') {
+      // Start a fresh conversation: drop the controlled id so the runtime
+      // switches to a new thread (and clear the URL with it).
+      setThreadId(undefined)
+      writeThreadIdToUrl(undefined)
+    }
+  }, [])
   const sidebarTransition = useMotionTransition()
   // Widths come from rem tokens; re-read them on resize so zoom or a changed
   // root font-size keeps the animated collapse in sync.
@@ -77,67 +113,82 @@ function App() {
       <a className={styles.skipLink} href="#main-content">
         Skip to content
       </a>
-      <div className={styles.card}>
-        {/* Motion animates between the full width and the collapsed rail
-            (DESIGN.md allows motion for layout); the overflow clips the
-            column contents as the width shrinks. */}
-        <motion.div
-          className={styles.navColumn}
-          data-collapsed={collapsed ? '' : undefined}
-          initial={false}
-          animate={{ width: collapsed ? sidebarWidths.collapsed : sidebarWidths.expanded }}
-          transition={sidebarTransition}
-          inert={collapsed}
-        >
-          {/* Faded pine forest at the column bottom (DESIGN.md); paints
-              behind the status line without touching its contrast. */}
-          <PineScenery />
-          <header className={styles.header}>
-            <Logo />
-            <h1 className={styles.wordmark}>Odin</h1>
-          </header>
-          {/* Sidebar region: the drawer mirrors it on phones; the thread list
-              lands in step 22. */}
-          <aside id="sidebar" className={styles.sidebar} aria-label="Sidebar">
-            <SidebarNav active={activeNav} onSelect={setActiveNav} />
-          </aside>
-          <div className={styles.status}>
-            <span className={styles.statusDot} aria-hidden="true" />
-            <span className={styles.statusText}>Mock mode</span>
-          </div>
-        </motion.div>
-        <main id="main-content" className={styles.main}>
-          {/* Misty mountains behind the whole main area (DESIGN.md). */}
-          <MountainScenery />
-          <div className={styles.mainTop}>
-            <IconButton
-              variant="bordered"
-              className={styles.collapseToggle}
-              label="Toggle sidebar"
-              aria-controls="sidebar"
-              aria-expanded={!collapsed}
-              title="Toggle sidebar (Ctrl+B or Cmd+B)"
-              onClick={toggleCollapsed}
-            >
-              <PanelLeft aria-hidden="true" size={18} />
-            </IconButton>
-            <SidebarDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
-            <ThemeToggle />
-          </div>
-          <div className={styles.chatColumn}>
-            {view === 'chat' ? (
-              <ChatPanel />
-            ) : (
-              <div className={styles.placeholder}>
-                <h2 className={styles.placeholderTitle}>
-                  {view === 'history' ? 'History' : 'Saved'}
-                </h2>
-                <p className={styles.placeholderText}>This panel is a placeholder for now.</p>
-              </div>
-            )}
-          </div>
-        </main>
-      </div>
+      {/* Step 22: the runtime provider renders no DOM (context only), so
+          wrapping the card leaves the CSS layout untouched while both the
+          sidebar thread list and the chat panel share the runtime. */}
+      <AssistantRuntimeProvider runtime={runtime}>
+        <div className={styles.card}>
+          {/* Motion animates between the full width and the collapsed rail
+              (DESIGN.md allows motion for layout); the overflow clips the
+              column contents as the width shrinks. */}
+          <motion.div
+            className={styles.navColumn}
+            data-collapsed={collapsed ? '' : undefined}
+            initial={false}
+            animate={{ width: collapsed ? sidebarWidths.collapsed : sidebarWidths.expanded }}
+            transition={sidebarTransition}
+            inert={collapsed}
+          >
+            {/* Faded pine forest at the column bottom (DESIGN.md); paints
+                behind the status line without touching its contrast. */}
+            <PineScenery />
+            <header className={styles.header}>
+              <Logo />
+              <h1 className={styles.wordmark}>Odin</h1>
+            </header>
+            {/* Sidebar region: the drawer mirrors it on phones; the thread
+                list shows under the nav while History is selected. */}
+            <aside id="sidebar" className={styles.sidebar} aria-label="Sidebar">
+              <SidebarContent
+                active={activeNav}
+                onSelect={handleNavSelect}
+                onThreadSwitched={() => setDrawerOpen(false)}
+              />
+            </aside>
+            <div className={styles.status}>
+              <span className={styles.statusDot} aria-hidden="true" />
+              <span className={styles.statusText}>Mock mode</span>
+            </div>
+          </motion.div>
+          <main id="main-content" className={styles.main}>
+            {/* Misty mountains behind the whole main area (DESIGN.md). */}
+            <MountainScenery />
+            <div className={styles.mainTop}>
+              <IconButton
+                variant="bordered"
+                className={styles.collapseToggle}
+                label="Toggle sidebar"
+                aria-controls="sidebar"
+                aria-expanded={!collapsed}
+                title="Toggle sidebar (Ctrl+B or Cmd+B)"
+                onClick={toggleCollapsed}
+              >
+                <PanelLeft aria-hidden="true" size={18} />
+              </IconButton>
+              <SidebarDrawer
+                open={drawerOpen}
+                onOpenChange={setDrawerOpen}
+                activeNav={activeNav}
+                onNavSelect={handleNavSelect}
+                onThreadSwitched={() => setDrawerOpen(false)}
+              />
+              <ThemeToggle />
+            </div>
+            <div className={styles.chatColumn}>
+              {view === 'chat' ? (
+                <ChatPanel />
+              ) : (
+                <div className={styles.placeholder}>
+                  <h2 className={styles.placeholderTitle}>Saved</h2>
+                  <p className={styles.placeholderText}>
+                    This panel is a placeholder for now.
+                  </p>
+                </div>
+              )}
+            </div>
+          </main>
+        </div>
+      </AssistantRuntimeProvider>
     </div>
   )
 }

@@ -4,17 +4,31 @@ import { AnimatePresence, motion } from 'motion/react'
 import { PineScenery } from '../../app/Scenery'
 import { IconButton } from '../../components/ui/IconButton'
 import { useMotionTransition } from '../../components/ui/motion'
+import SidebarContent from './SidebarContent'
+import { type NavId } from './SidebarNav'
 import styles from './SidebarDrawer.module.css'
 
 interface SidebarDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  activeNav: NavId
+  onNavSelect: (id: NavId) => void
+  // Closes the drawer when a conversation is opened (step 22).
+  onThreadSwitched: () => void
 }
 
 // The drawer slides in on transform and the scrim fades (DESIGN.md motion
 // rules); radix supplies the focus trap, Escape, and focus return. forceMount
 // keeps the primitives mounted while AnimatePresence plays the exit.
-export default function SidebarDrawer({ open, onOpenChange }: SidebarDrawerProps) {
+// Step 22: it renders the same SidebarContent as the desktop column, so the
+// nav and thread list cannot drift apart between the two surfaces.
+export default function SidebarDrawer({
+  open,
+  onOpenChange,
+  activeNav,
+  onNavSelect,
+  onThreadSwitched,
+}: SidebarDrawerProps) {
   const transition = useMotionTransition()
 
   return (
@@ -59,7 +73,13 @@ export default function SidebarDrawer({ open, onOpenChange }: SidebarDrawerProps
                 {/* Faded pines at the drawer bottom keep phones consistent
                     with the sidebar column (DESIGN.md). */}
                 <PineScenery />
-                {/* Nav items land in step 10. */}
+                <div className={styles.drawerContent}>
+                  <SidebarContent
+                    active={activeNav}
+                    onSelect={onNavSelect}
+                    onThreadSwitched={onThreadSwitched}
+                  />
+                </div>
               </motion.div>
             </Dialog.Content>
           )}

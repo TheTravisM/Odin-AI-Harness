@@ -12,12 +12,24 @@ interface DialogProps {
   title: string
   description?: string
   children?: ReactNode
+  // Forwarded to Radix: runs when the content unmounts, before focus
+  // returns to the element that opened the dialog. Call preventDefault()
+  // to take over where focus lands (step 22: thread deletion moves focus
+  // to the "New thread" button because the opening row is gone).
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 // Centered modal wrapper (the sidebar drawer in features/sidebar is the
 // slide-in variant). radix supplies the focus trap, Escape, and focus return;
 // forceMount + AnimatePresence play the enter/exit (DESIGN.md motion).
-export function Dialog({ open, onOpenChange, title, description, children }: DialogProps) {
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  onCloseAutoFocus,
+}: DialogProps) {
   const transition = useMotionTransition()
 
   return (
@@ -38,7 +50,11 @@ export function Dialog({ open, onOpenChange, title, description, children }: Dia
         </AnimatePresence>
         <AnimatePresence>
           {open && (
-            <RadixDialog.Content asChild forceMount>
+            <RadixDialog.Content
+              asChild
+              forceMount
+              onCloseAutoFocus={onCloseAutoFocus}
+            >
               <motion.div
                 className={styles.content}
                 initial={{ opacity: 0, scale: 0.96 }}

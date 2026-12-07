@@ -6,7 +6,17 @@ import SidebarDrawer from './SidebarDrawer'
 
 function DrawerHarness() {
   const [open, setOpen] = useState(false)
-  return <SidebarDrawer open={open} onOpenChange={setOpen} />
+  // Step 22: the drawer renders the shared SidebarContent; new-chat keeps
+  // the thread list (which needs the runtime) out of these shell tests.
+  return (
+    <SidebarDrawer
+      open={open}
+      onOpenChange={setOpen}
+      activeNav="new-chat"
+      onNavSelect={() => {}}
+      onThreadSwitched={() => {}}
+    />
+  )
 }
 
 describe('SidebarDrawer', () => {

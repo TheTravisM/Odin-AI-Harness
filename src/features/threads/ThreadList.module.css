@@ -1,0 +1,127 @@
+/* Thread list (step 22): sits under the nav in the sidebar column and in
+   the phone drawer. Rows reuse the nav's pill language but stay quieter —
+   the open thread gets the accent-soft fill, and the delete button only
+   surfaces on hover or keyboard focus (always visible on touch, where
+   hover does not exist). */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: 0 var(--space-sm) var(--space-sm);
+}
+
+.newButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  text-align: left;
+  cursor: pointer;
+}
+
+.newButton:hover {
+  background: color-mix(in oklch, var(--color-accent) 10%, transparent);
+}
+
+/* Rows: the trigger takes the space; the library marks the active thread
+   with data-active on the row root (ThreadListItemRoot). */
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  border-radius: var(--radius-full);
+}
+
+.itemTrigger {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.itemTrigger:hover {
+  background: color-mix(in oklch, var(--color-accent) 10%, transparent);
+}
+
+.item[data-active='true'] .itemTrigger {
+  background: var(--color-accent-soft);
+  color: var(--color-on-accent-soft);
+  font-weight: 500;
+}
+
+.itemDelete {
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+/* Keyboard users reach the button by tabbing; :focus-within uncovers it
+   before the click lands. Touch devices have no hover, so it stays lit. */
+.item:hover .itemDelete,
+.item:focus-within .itemDelete {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .itemDelete {
+    opacity: 1;
+  }
+}
+
+.emptyHint {
+  padding: var(--space-2xs) var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Confirm-delete actions: the outline pill language, danger-tinted for
+   the destructive one. */
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+}
+
+.dialogActions button {
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.dialogCancel {
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.dialogDelete {
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+}
+
+.dialogDelete:hover {
+  background: color-mix(in oklch, var(--color-danger) 10%, transparent);
+}
