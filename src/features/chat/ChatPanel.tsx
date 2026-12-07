@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
@@ -17,7 +18,12 @@ import {
   useAui,
   useAuiState,
   useLocalRuntime,
+  useRemoteThreadListRuntime,
 } from '@assistant-ui/react'
+import {
+  createLocalStorageAdapter,
+  createSimpleTitleAdapter,
+} from '@assistant-ui/core/react'
 import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown'
 import remarkGfm from 'remark-gfm'
 import {
@@ -36,6 +42,7 @@ import {
 } from 'lucide-react'
 import { Logo } from '../../components/brand/Logo'
 import { attachmentAdapter, chatAdapter } from '../../services/chatAdapter'
+import { createThreadStorage } from '../../services/threadStorage'
 import { CodeBlockHeader, CodeBlockHighlighter } from './CodeBlock'
 import styles from './ChatPanel.module.css'
 
@@ -417,9 +424,34 @@ function FocusComposerOnRun({ inputRef }: { inputRef: RefObject<HTMLTextAreaElem
   return null
 }
 
-export function ChatPanel() {
-  const runtime = useLocalRuntime(chatAdapter, {
-    adapters: { attachments: attachmentAdapter },
+// Step 21: conversations persist to localStorage through the thread-list
+// adapter. The `odin:` prefix keeps the keys out of anyone else's storage,
+// and the adapter reference must stay stable across renders — a new object
+// counts as a different store and cancels in-flight mutations — so it is
+// built exactly once. Storage that refuses persistence degrades to an
+// in-memory map for the session (see services/threadStorage).
+const THREAD_STORAGE_PREFIX = 'odin:'
+
+export function ChatPanel({ threadId }: { threadId?: string } = {}) {
+  const listAdapter = useMemo(
+    () =>
+      createLocalStorageAdapter({
+        storage: createThreadStorage(),
+        prefix: THREAD_STORAGE_PREFIX,
+        titleGenerator: createSimpleTitleAdapter(),
+      }),
+    [],
+  )
+  // `threadId` picks the thread to display; `undefined` starts a new one.
+  // The thread-list UI is step 22 — until then this prop is the
+  // programmatic reopen path (and what the reload tests exercise).
+  const runtime = useRemoteThreadListRuntime({
+    runtimeHook: () =>
+      useLocalRuntime(chatAdapter, {
+        adapters: { attachments: attachmentAdapter },
+      }),
+    adapter: listAdapter,
+    threadId,
   })
   const inputRef = useRef<HTMLTextAreaElement>(null)
 

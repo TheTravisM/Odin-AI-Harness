@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   act,
   fireEvent,
@@ -81,9 +81,13 @@ async function sendAndWaitForReply(text: string) {
 }
 
 describe('ChatPanel', () => {
-  it('shows the empty hint and composer before the first message', () => {
+  it('shows the empty hint and composer before the first message', async () => {
     render(<ChatPanel />)
-    expect(screen.getByText('Ask Odin something…')).toBeInTheDocument()
+    // Step 21: the thread list resolves asynchronously, so the empty hint
+    // appears a tick after mount instead of in the very first paint.
+    await waitFor(() => {
+      expect(screen.getByText('Ask Odin something…')).toBeInTheDocument()
+    })
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveAttribute(
       'placeholder',
       'Type your message...',
@@ -761,5 +765,77 @@ describe('TypingIndicator', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+// Step 21: conversations persist to localStorage under the `odin:` prefix.
+// The persisted thread list is a plain JSON array of
+// `{ remoteId, status, title? }` entries, and each thread's messages live
+// under `odin:messages:<remoteId>`.
+describe('thread persistence', () => {
+  type StoredThread = { remoteId: string; status: string; title?: string }
+
+  beforeEach(() => {
+    // Earlier tests in this file now persist too; start each one clean.
+    localStorage.clear()
+  })
+
+  // Adapter writes go through a mutation queue, so they land asynchronously
+  // after the run settles — poll until the entry shows up.
+  async function waitForStoredThread(): Promise<StoredThread> {
+    let threads: StoredThread[] = []
+    await waitFor(() => {
+      threads = JSON.parse(
+        localStorage.getItem('odin:threads') ?? '[]',
+      ) as StoredThread[]
+      expect(threads).toHaveLength(1)
+      expect(threads[0].title).toBe('hello')
+    })
+    return threads[0]
+  }
+
+  it('saves threads and messages under the odin: prefix', async () => {
+    const { unmount } = render(<ChatPanel />)
+    await sendAndWaitForReply('hello')
+    unmount()
+    const thread = await waitForStoredThread()
+    // The title comes from createSimpleTitleAdapter (first user message).
+    expect(thread.title).toBe('hello')
+    // The message repository for the thread was written too.
+    await waitFor(() => {
+      expect(
+        localStorage.getItem(`odin:messages:${thread.remoteId}`),
+      ).not.toBeNull()
+    })
+  })
+
+  it('restores a saved thread when reopened by id after a reload', async () => {
+    const { unmount } = render(<ChatPanel />)
+    await sendAndWaitForReply('hello')
+    unmount()
+    const thread = await waitForStoredThread()
+    // Simulate a page reload: the runtime is brand new, storage survives.
+    // Passing the saved id makes the runtime reopen that thread instead of
+    // starting a new one (the thread-list UI arrives in step 22).
+    const reopened = render(<ChatPanel threadId={thread.remoteId} />)
+    await waitFor(
+      () => {
+        const userRow = reopened.container.querySelector<HTMLElement>(
+          `.${styles.userRow}`,
+        )
+        if (!userRow) throw new Error('user row not rendered')
+        expect(userRow).toHaveTextContent('hello')
+        const assistantRow = reopened.container.querySelector<HTMLElement>(
+          `.${styles.assistantRow}`,
+        )
+        if (!assistantRow) throw new Error('assistant row not rendered')
+        expect(assistantRow).toHaveTextContent(/Hello!/)
+      },
+      { timeout: 8000 },
+    )
+    // Restored history replaced the empty-thread hint.
+    expect(
+      screen.queryByText('Ask Odin something…'),
+    ).not.toBeInTheDocument()
   })
 })
