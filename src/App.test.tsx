@@ -10,6 +10,7 @@ import {
 import App from './App'
 import { getSidebarWidthPx } from './features/sidebar/sidebarWidth'
 import { SIDEBAR_STORAGE_KEY, useSidebarStore } from './features/sidebar/sidebarStore'
+import { useStarredStore } from './features/threads/starredStore'
 import { stubMatchMedia } from './test/matchMedia'
 
 // Pin the token-driven widths so tests assert real pixel targets instead of
@@ -40,6 +41,7 @@ describe('App', () => {
     // The active thread rides in the URL; start each test from a clean one.
     window.history.replaceState(null, '', '/')
     useSidebarStore.setState({ collapsed: false })
+    useStarredStore.setState({ starred: {} })
   })
 
   it('renders the Odin heading', () => {
@@ -91,6 +93,39 @@ describe('App', () => {
       'aria-current',
       'page',
     )
+  })
+
+  it('lists only starred conversations in the sidebar under Saved', async () => {
+    seedThreads([
+      { remoteId: 't1', title: 'Trip plan' },
+      { remoteId: 't2', title: 'Packing list' },
+    ])
+    useStarredStore.getState().toggleStarred('t1')
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Saved' }))
+    // Step 23: the chat column stays mounted for Saved too, so opening a
+    // starred conversation always lands in view.
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: 'Trip plan' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Packing list' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Saved' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+  })
+
+  it('shows the saved empty hint when nothing is starred', async () => {
+    seedThreads([{ remoteId: 't1', title: 'Trip plan' }])
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Saved' }))
+    expect(
+      await screen.findByText(
+        'No saved conversations yet. Star a conversation in History to keep it here.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Trip plan' })).toBeNull()
   })
 
   it('restores the thread named in the URL on load', async () => {
@@ -168,6 +203,27 @@ describe('App', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     fireEvent.keyDown(window, { key: 'b', metaKey: true })
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('stars the open conversation with Ctrl+D', () => {
+    seedThreads([{ remoteId: 't1', title: 'Trip plan' }])
+    window.history.replaceState(null, '', '/?thread=t1')
+    render(<App />)
+    fireEvent.keyDown(window, { key: 'd', ctrlKey: true })
+    expect(useStarredStore.getState().starred).toEqual({ t1: true })
+    // The Saved badge mirrors the star without opening the panel.
+    expect(
+      within(screen.getByRole('button', { name: 'Saved' })).getByText('1'),
+    ).toBeInTheDocument()
+    // Meta works the same, and a second press unstars.
+    fireEvent.keyDown(window, { key: 'd', metaKey: true })
+    expect(useStarredStore.getState().starred).toEqual({})
+  })
+
+  it('ignores Ctrl+D while no conversation is open', () => {
+    render(<App />)
+    fireEvent.keyDown(window, { key: 'd', ctrlKey: true })
+    expect(useStarredStore.getState().starred).toEqual({})
   })
 
   it('ignores B without a modifier', () => {

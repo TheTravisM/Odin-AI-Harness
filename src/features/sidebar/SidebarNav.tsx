@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { History, Info, MessageCircle, Settings, Star } from 'lucide-react'
 import { Tooltip } from '../../components/ui/Tooltip'
+import { useStarredStore } from '../threads/starredStore'
 import AboutDialog from './AboutDialog'
 import { useSidebarStore } from './sidebarStore'
 import SettingsDialog from './SettingsDialog'
@@ -28,6 +29,11 @@ export default function SidebarNav({ active, onSelect }: SidebarNavProps) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const collapsed = useSidebarStore((state) => state.collapsed)
+  // Step 23: how many conversations carry a star. Deleting purges the star
+  // (ThreadList), so the key count tracks the saved list. The badge is
+  // decorative reinforcement of the list itself, so it stays out of the
+  // accessible name — "Saved" keeps its stable contract.
+  const savedCount = useStarredStore((state) => Object.keys(state.starred).length)
 
   const handleClick = (id: NavId) => {
     if (id === 'settings') {
@@ -56,6 +62,11 @@ export default function SidebarNav({ active, onSelect }: SidebarNavProps) {
               >
                 <Icon aria-hidden="true" size={18} strokeWidth={1.5} />
                 <span className={styles.label}>{label}</span>
+                {id === 'saved' && savedCount > 0 && (
+                  <span className={styles.countBadge} aria-hidden="true">
+                    {savedCount}
+                  </span>
+                )}
               </button>
             )
             // The collapsed rail hides the labels visually, so the tooltip is

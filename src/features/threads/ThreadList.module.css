@@ -1,8 +1,8 @@
-/* Thread list (step 22): sits under the nav in the sidebar column and in
-   the phone drawer. Rows reuse the nav's pill language but stay quieter —
-   the open thread gets the accent-soft fill, and the delete button only
-   surfaces on hover or keyboard focus (always visible on touch, where
-   hover does not exist). */
+/* Thread list (steps 22–23): sits under the nav in the sidebar column and
+   in the phone drawer. Rows reuse the nav's pill language but stay quieter
+   — the open thread gets the accent-soft fill, and the star/delete buttons
+   only surface on hover or keyboard focus (always visible on touch, where
+   hover does not exist); a starred row keeps its star lit. */
 
 .list {
   display: flex;
@@ -75,15 +75,31 @@
   transition: opacity var(--duration-fast) var(--ease-out);
 }
 
-/* Keyboard users reach the button by tabbing; :focus-within uncovers it
-   before the click lands. Touch devices have no hover, so it stays lit. */
+/* Star: same hover/focus reveal as delete, but a starred row keeps its
+   star lit so the Saved list stays scannable without hovering. */
+.itemStar {
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.itemStar[aria-pressed='true'] {
+  opacity: 1;
+  color: var(--color-accent-strong);
+}
+
+/* Keyboard users reach the buttons by tabbing; :focus-within uncovers them
+   before the click lands. Touch devices have no hover, so they stay lit. */
 .item:hover .itemDelete,
-.item:focus-within .itemDelete {
+.item:focus-within .itemDelete,
+.item:hover .itemStar,
+.item:focus-within .itemStar {
   opacity: 1;
 }
 
 @media (hover: none) {
-  .itemDelete {
+  .itemDelete,
+  .itemStar {
     opacity: 1;
   }
 }

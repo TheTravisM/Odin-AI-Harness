@@ -14,6 +14,7 @@ import { getSidebarCollapsedWidthPx, getSidebarWidthPx } from './features/sideba
 import { useSidebarStore } from './features/sidebar/sidebarStore'
 import ThemeToggle from './features/theme/ThemeToggle'
 import { applyTheme, useThemeStore } from './features/theme/themeStore'
+import { useStarredStore } from './features/threads/starredStore'
 import { useOdinRuntime } from './features/threads/useOdinRuntime'
 import {
   readThreadIdFromUrl,
@@ -29,6 +30,7 @@ function App() {
   const theme = useThemeStore((state) => state.theme)
   const collapsed = useSidebarStore((state) => state.collapsed)
   const toggleCollapsed = useSidebarStore((state) => state.toggleCollapsed)
+  const toggleStarred = useStarredStore((state) => state.toggleStarred)
   const [drawerOpen, setDrawerOpen] = useState(false)
   // Step 22: the active thread rides in the URL so a reload restores the
   // conversation; the runtime treats threadId as controlled state and emits
@@ -48,11 +50,10 @@ function App() {
     writeThreadIdToUrl(id)
   }, [])
   const runtime = useOdinRuntime(threadId, handleThreadIdChange)
-  // Nav selection doubles as the main view: History keeps the chat mounted
-  // and reveals the thread list in the sidebar (step 22); Saved swaps the
-  // chat column for a placeholder until step 23.
+  // Nav selection reveals the sidebar thread list: History lists every
+  // conversation, Saved only the starred ones (step 23). The chat column
+  // stays mounted for both, so opening a conversation always lands in view.
   const [activeNav, setActiveNav] = useState<NavId>('new-chat')
-  const view = activeNav === 'saved' ? 'saved' : 'chat'
   const handleNavSelect = useCallback((id: NavId) => {
     setActiveNav(id)
     if (id === 'new-chat') {
@@ -91,22 +92,28 @@ function App() {
   }, [theme])
 
   // Ctrl/Cmd+B collapses or expands the desktop sidebar, or toggles the
-  // mobile drawer (the viewport is checked at keypress time).
+  // mobile drawer (the viewport is checked at keypress time). Ctrl/Cmd+D
+  // stars the open conversation, mirroring the browser's bookmark shortcut;
+  // a fresh draft has no id yet and is skipped.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'b') {
-        return
-      }
-      event.preventDefault()
-      if (window.matchMedia(MOBILE_QUERY).matches) {
-        setDrawerOpen((open) => !open)
-      } else {
-        toggleCollapsed()
+      if (!(event.ctrlKey || event.metaKey)) return
+      const key = event.key.toLowerCase()
+      if (key === 'b') {
+        event.preventDefault()
+        if (window.matchMedia(MOBILE_QUERY).matches) {
+          setDrawerOpen((open) => !open)
+        } else {
+          toggleCollapsed()
+        }
+      } else if (key === 'd') {
+        event.preventDefault()
+        if (threadId !== undefined) toggleStarred(threadId)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [toggleCollapsed])
+  }, [toggleCollapsed, threadId, toggleStarred])
 
   return (
     <div className={styles.page}>
@@ -137,7 +144,8 @@ function App() {
               <h1 className={styles.wordmark}>Odin</h1>
             </header>
             {/* Sidebar region: the drawer mirrors it on phones; the thread
-                list shows under the nav while History is selected. */}
+                list shows under the nav while History or Saved is selected
+                (Saved filters to starred conversations, step 23). */}
             <aside id="sidebar" className={styles.sidebar} aria-label="Sidebar">
               <SidebarContent
                 active={activeNav}
@@ -175,16 +183,7 @@ function App() {
               <ThemeToggle />
             </div>
             <div className={styles.chatColumn}>
-              {view === 'chat' ? (
-                <ChatPanel />
-              ) : (
-                <div className={styles.placeholder}>
-                  <h2 className={styles.placeholderTitle}>Saved</h2>
-                  <p className={styles.placeholderText}>
-                    This panel is a placeholder for now.
-                  </p>
-                </div>
-              )}
+              <ChatPanel />
             </div>
           </main>
         </div>

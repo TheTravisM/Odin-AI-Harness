@@ -127,28 +127,6 @@
   color: var(--color-text-muted);
 }
 
-/* Placeholder panels for History/Saved until their real views land. */
-.placeholder {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2xs);
-  text-align: center;
-}
-
-.placeholderTitle {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  color: var(--color-accent-strong);
-}
-
-.placeholderText {
-  color: var(--color-text-muted);
-}
-
 /* Top-right of the main region: the sidebar toggle (desktop), the drawer
    trigger (phones), and the theme pill (DESIGN.md). */
 .mainTop {
@@ -168,7 +146,7 @@
   grid-area: main;
   container: chat / inline-size;
   /* Stacking context for the scenery layer (z-index: -1) behind the
-     theme pill, chat column, and placeholder panels. */
+     theme pill and chat column. */
   position: relative;
   isolation: isolate;
   display: flex;

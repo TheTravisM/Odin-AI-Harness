@@ -10,18 +10,23 @@ interface SidebarContentProps {
 }
 
 // The sidebar column's content (step 22): the nav list plus the thread list
-// while History is selected. The desktop column and the phone drawer render
-// this so they cannot drift apart.
+// while History or Saved is selected — History lists every conversation,
+// Saved only the starred ones (step 23). The desktop column and the phone
+// drawer render this so they cannot drift apart.
 export default function SidebarContent({
   active,
   onSelect,
   onThreadSwitched,
 }: SidebarContentProps) {
+  const showThreadList = active === 'history' || active === 'saved'
   return (
     <>
       <SidebarNav active={active} onSelect={onSelect} />
-      {active === 'history' && (
-        <ThreadList onThreadSwitched={onThreadSwitched} />
+      {showThreadList && (
+        <ThreadList
+          mode={active === 'saved' ? 'saved' : 'all'}
+          onThreadSwitched={onThreadSwitched}
+        />
       )}
     </>
   )
