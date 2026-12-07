@@ -17,6 +17,7 @@ import remarkGfm from 'remark-gfm'
 import { ArrowDown, UserRound, Paperclip, Send, Square } from 'lucide-react'
 import { Logo } from '../../components/brand/Logo'
 import { attachmentAdapter, chatAdapter } from '../../services/chatAdapter'
+import { CodeBlockHeader, CodeBlockHighlighter } from './CodeBlock'
 import styles from './ChatPanel.module.css'
 
 function AttachmentChip({ name }: { name: string }) {
@@ -48,8 +49,15 @@ function MarkdownTable({
 }
 
 // Module-level identities keep the markdown renderer's memo comparisons happy.
+// Code blocks (step 18): the header slot adds the language label and copy
+// button; the highlighter slot lazy-loads react-shiki (own chunk).
 const remarkPlugins = [remarkGfm]
-const markdownComponents = { a: MarkdownLink, table: MarkdownTable }
+const markdownComponents = {
+  a: MarkdownLink,
+  table: MarkdownTable,
+  SyntaxHighlighter: CodeBlockHighlighter,
+  CodeHeader: CodeBlockHeader,
+}
 
 function Markdown() {
   return (

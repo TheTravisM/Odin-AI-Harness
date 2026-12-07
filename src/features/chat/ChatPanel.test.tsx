@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { attachmentAdapter } from '../../services/chatAdapter'
 import { ChatPanel } from './ChatPanel'
 import styles from './ChatPanel.module.css'
@@ -148,6 +148,65 @@ describe('ChatPanel', () => {
       },
       { timeout: 5000 },
     )
+    // Step 18: the header carries the language label and the copy button.
+    const header = await waitFor<HTMLElement>(() => {
+      const el = container.querySelector<HTMLElement>(`.${styles.codeHeader}`)
+      if (!el) throw new Error('code header not rendered yet')
+      return el
+    })
+    expect(header.querySelector(`.${styles.codeLang}`)?.textContent).toBe('ts')
+    expect(
+      within(header).getByRole('button', { name: 'Copy code' }),
+    ).toBeInTheDocument()
+    // Step 18: the lazily loaded react-shiki highlighter replaces the plain
+    // fallback once its async highlighter is ready — tokenized spans are the
+    // proof that highlighting actually ran (the plain fallback has none).
+    await waitFor(
+      () => {
+        expect(container.querySelector('pre code span')).not.toBeNull()
+      },
+      { timeout: 5000 },
+    )
+  })
+
+  it('copies the fenced code with the copy button', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => {})
+    // jsdom has no async clipboard; the stub also exercises the primary
+    // (non-fallback) path in CodeBlock.tsx.
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    try {
+      const { container } = render(<ChatPanel />)
+      fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+        target: { value: 'code' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+      // Wait for the code to arrive before clicking so the copied snapshot
+      // is deterministic.
+      await waitFor(
+        () => {
+          expect(container.querySelector('pre code')?.textContent).toContain(
+            'greet',
+          )
+        },
+        { timeout: 5000 },
+      )
+      const copyButton = screen.getByRole('button', { name: 'Copy code' })
+      fireEvent.click(copyButton)
+      await waitFor(() => {
+        expect(writeText).toHaveBeenCalledTimes(1)
+      })
+      expect(writeText.mock.calls[0]?.[0]).toContain('greet')
+      // Transient feedback: the button's accessible name flips to "Copied"
+      // while the timer holds it there.
+      expect(
+        await screen.findByRole('button', { name: 'Copied' }),
+      ).toBeInTheDocument()
+    } finally {
+      Reflect.deleteProperty(navigator, 'clipboard')
+    }
   })
 
   it('shows the typing indicator until the first token arrives', async () => {
