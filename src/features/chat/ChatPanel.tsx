@@ -34,6 +34,7 @@ import {
 } from 'lucide-react'
 import { Logo } from '../../components/brand/Logo'
 import { CodeBlockHeader, CodeBlockHighlighter } from './CodeBlock'
+import { ToolCallTrace } from './ToolCallTrace'
 import { WelcomeState } from './WelcomeState'
 import styles from './ChatPanel.module.css'
 
@@ -86,7 +87,13 @@ function Markdown() {
   )
 }
 
-const assistantTextComponents = { Text: Markdown }
+// Module-level identities keep the part renderer's memo comparisons happy.
+// Text renders markdown; tool-call parts route to the step-25 trace card
+// through the `tools.Override` slot — one card for every tool name.
+const assistantPartComponents = {
+  Text: Markdown,
+  tools: { Override: ToolCallTrace },
+}
 
 // Message actions (step 19). The action bar floats beside the message: it
 // stays mounted but transparent until the row is hovered or one of its
@@ -395,7 +402,7 @@ function AssistantMessage() {
           <MessagePrimitive.Attachments>
             {({ attachment }) => <AttachmentChip name={attachment.name} />}
           </MessagePrimitive.Attachments>
-          <MessagePrimitive.Parts components={assistantTextComponents} />
+          <MessagePrimitive.Parts components={assistantPartComponents} />
           {/* Step 20: a failed reply shows the error + retry; a stopped reply
               shows the partial marker. Both are mutually exclusive states. */}
           <AssistantErrorNotice />

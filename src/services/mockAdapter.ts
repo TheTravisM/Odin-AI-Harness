@@ -2,12 +2,20 @@ import type {
   ChatModelAdapter,
   ChatModelRunOptions,
   ThreadMessage,
+  ToolCallMessagePart,
 } from '@assistant-ui/react'
 
 // Mock chat adapter (step 12): streams canned markdown word by word so the
 // chat core can be built before the real API exists (step 32 swaps it out).
 
-export type ScenarioId = 'default' | 'slow' | 'error' | 'code' | 'long' | 'wait'
+export type ScenarioId =
+  | 'default'
+  | 'slow'
+  | 'error'
+  | 'code'
+  | 'long'
+  | 'wait'
+  | 'tool'
 
 /** Delays in milliseconds; tests pass small values so they run fast. */
 export interface MockTimings {
@@ -21,15 +29,21 @@ export interface MockTimings {
    * cannot shrink this value).
    */
   waitDelayMs: number
+  /**
+   * Pause between issuing the `tool` call and its result, long enough to
+   * watch the trace card flip from running to done.
+   */
+  toolDelayMs: number
 }
 
 export const MOCK_TIMINGS: MockTimings = {
   wordDelayMs: 30,
   slowDelayMs: 1200,
   waitDelayMs: 20000,
+  toolDelayMs: 1000,
 }
 
-const SCENARIOS: readonly ScenarioId[] = ['slow', 'error', 'code', 'long', 'wait']
+const SCENARIOS: readonly ScenarioId[] = ['slow', 'error', 'code', 'long', 'wait', 'tool']
 
 // A keyword anywhere in the last user message (case-insensitive) selects the
 // scenario; anything else gets the default reply.
@@ -53,12 +67,14 @@ export function lastUserText(messages: readonly ThreadMessage[]): string {
   return ''
 }
 
-// The error scenario throws instead of streaming, so it needs no reply.
-const REPLIES: Record<Exclude<ScenarioId, 'error'>, string> = {
+// The error scenario throws instead of streaming, and the tool scenario
+// streams a call/result pair instead of plain text, so neither needs a reply
+// entry here.
+const REPLIES: Record<Exclude<ScenarioId, 'error' | 'tool'>, string> = {
   default:
     "Hello! I'm **Odin**, running in mock mode.\n\n" +
-    'I stream this reply word by word. Send `slow`, `error`, `code`, `long`, or ' +
-    '`wait` to see the other scenarios.\n\n' +
+    'I stream this reply word by word. Send `slow`, `error`, `code`, `long`, ' +
+    '`wait`, or `tool` to see the other scenarios.\n\n' +
     // The markdown demo gives step 17's table, list and link styles
     // something real to render in the default thread.
     'Markdown works too — a [link](https://example.com), a short list,\n\n' +
@@ -99,6 +115,30 @@ const REPLIES: Record<Exclude<ScenarioId, 'error'>, string> = {
     'press Stop if you want to cancel. How are you doing?',
 }
 
+// Tool scenario (step 25): the mock tool is a rune stone that answers the
+// user's question. The call is issued first WITHOUT a result — while the
+// run streams, that part inherits the message's running status, so the
+// trace card shows "Running" — then re-emitted with the same toolCallId
+// once the pause is over; the runtime merges by toolCallId and the part
+// flips to complete. The result must always be filled before the generator
+// ends, or the message would pause as "requires action".
+const TOOL_CALL: ToolCallMessagePart = {
+  type: 'tool-call',
+  toolCallId: 'call_rune_stone_1',
+  toolName: 'read_rune_stone',
+  args: { question: 'What does the coming winter hold?' },
+  argsText: '{"question":"What does the coming winter hold?"}',
+}
+
+const TOOL_RESULT: ToolCallMessagePart['result'] = {
+  reading: 'The northern roads close early this year. Trust the eldest rune when doubt arrives.',
+  confidence: 'high',
+}
+
+const TOOL_REPLY =
+  'The stone has been read. Its answer: **winter closes the northern roads early** — ' +
+  'stock up before the first frost, and the pass will serve you well.'
+
 // Resolves after `ms` or immediately when the signal aborts, so a cancelled
 // run never waits out its remaining sleeps.
 function sleep(ms: number, abortSignal: AbortSignal): Promise<void> {
@@ -120,7 +160,10 @@ function sleep(ms: number, abortSignal: AbortSignal): Promise<void> {
 }
 
 export function createMockAdapter(timings: Partial<MockTimings> = {}): ChatModelAdapter {
-  const { wordDelayMs, slowDelayMs, waitDelayMs } = { ...MOCK_TIMINGS, ...timings }
+  const { wordDelayMs, slowDelayMs, waitDelayMs, toolDelayMs } = {
+    ...MOCK_TIMINGS,
+    ...timings,
+  }
 
   return {
     async *run({ messages, abortSignal }: ChatModelRunOptions) {
@@ -137,6 +180,30 @@ export function createMockAdapter(timings: Partial<MockTimings> = {}): ChatModel
       if (scenario === 'error') {
         await sleep(wordDelayMs, abortSignal)
         throw new Error('Mock error: the error scenario always fails.')
+      }
+
+      if (scenario === 'tool') {
+        // Issue the call without a result first: while the run streams, the
+        // part inherits the message's running status (docs/steps/25 — the
+        // done-when's "running" half).
+        yield { content: [TOOL_CALL] }
+        await sleep(toolDelayMs, abortSignal)
+        if (abortSignal.aborted) return
+        // Re-emit the same call with its result: the runtime merges by
+        // toolCallId, so the trace card flips to done.
+        const settledCall: ToolCallMessagePart = { ...TOOL_CALL, result: TOOL_RESULT }
+        yield { content: [settledCall] }
+        // The closing reply streams word by word, keeping the settled call
+        // in front of the text so the trace stays on the message.
+        let text = ''
+        for (const chunk of TOOL_REPLY.split(' ')) {
+          if (abortSignal.aborted) return
+          await sleep(wordDelayMs, abortSignal)
+          if (abortSignal.aborted) return
+          text += `${chunk} `
+          yield { content: [settledCall, { type: 'text', text }] }
+        }
+        return
       }
 
       // Cumulative text: every yield carries the FULL text so far, as the

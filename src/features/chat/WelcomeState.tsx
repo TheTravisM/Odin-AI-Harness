@@ -10,6 +10,7 @@ import {
   Lightbulb,
   Snail,
   Sparkles,
+  Stone,
   type LucideIcon,
 } from 'lucide-react'
 import { Logo } from '../../components/brand/Logo'
@@ -52,13 +53,13 @@ const PRIMARY_SUGGESTIONS: readonly Suggestion[] = [
 // can show each one without typing keywords. They hide behind the
 // "Demo scenarios" disclosure so the primary row matches the reference
 // exactly. Each prompt carries exactly one scenario keyword (and none of the
-// earlier keywords detectScenario checks first). (`tool` joins this row in
-// step 25, when the tool-call scenario exists.)
+// earlier keywords detectScenario checks first).
 const SCENARIO_SUGGESTIONS: readonly Suggestion[] = [
   { label: 'Slow reply', prompt: 'Show me the slow scenario.', Icon: Snail },
   { label: 'Error demo', prompt: 'Show me the error scenario.', Icon: Bug },
   { label: 'Long reply', prompt: 'Show me the long scenario.', Icon: BookOpen },
   { label: 'Wait demo', prompt: 'Show me the wait scenario.', Icon: Hourglass },
+  { label: 'Tool trace', prompt: 'Show me the tool scenario.', Icon: Stone },
 ]
 
 // Welcome empty state (step 24): the reference's centered column — the mark,

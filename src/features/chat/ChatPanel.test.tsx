@@ -195,6 +195,7 @@ describe('ChatPanel', () => {
       'Error demo',
       'Long reply',
       'Wait demo',
+      'Tool trace',
     ]) {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
     }
@@ -251,6 +252,73 @@ describe('ChatPanel', () => {
       expect(
         screen.getByRole('button', { name: 'Send message' }),
       ).toBeInTheDocument()
+    })
+  })
+
+  it('traces the tool call from running to done', async () => {
+    const { container } = renderChatPanel()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Write Code' })).toBeInTheDocument()
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Demo scenarios' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tool trace' }))
+    await waitFor(() => {
+      expect(screen.getByText(/Show me the tool scenario/)).toBeInTheDocument()
+    })
+    // The trace card mounts with the first yield — the call without a
+    // result — and its badge reads Running while the pause is in flight.
+    const trace = await waitFor<HTMLElement>(() => {
+      const element = container.querySelector<HTMLElement>(`.${styles.trace}`)
+      expect(element).not.toBeNull()
+      return element!
+    })
+    await waitFor(() => {
+      expect(within(trace).getByText('read_rune_stone')).toBeInTheDocument()
+      expect(within(trace).getByText('Running')).toBeInTheDocument()
+      expect(within(trace).getByText(/coming winter/)).toBeInTheDocument()
+    })
+    // Once the result lands the same card flips to Done and shows the
+    // reading beside the streamed closing reply.
+    await awaitRunToSettle()
+    await waitFor(() => {
+      expect(within(trace).getByText('Done')).toBeInTheDocument()
+      expect(
+        within(trace).getByText(/northern roads close early/),
+      ).toBeInTheDocument()
+    })
+  })
+
+  it('marks the trace card Stopped when the run is cancelled mid-call', async () => {
+    const { container } = renderChatPanel()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Write Code' })).toBeInTheDocument()
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Demo scenarios' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tool trace' }))
+    await waitFor(() => {
+      expect(screen.getByText(/Show me the tool scenario/)).toBeInTheDocument()
+    })
+    // Wait for the card to mount in its Running state, then cancel during
+    // the tool pause — the run never delivers the result.
+    const trace = await waitFor<HTMLElement>(() => {
+      const element = container.querySelector<HTMLElement>(`.${styles.trace}`)
+      expect(element).not.toBeNull()
+      return element!
+    })
+    await waitFor(() => {
+      expect(within(trace).getByText('Running')).toBeInTheDocument()
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Stop generating' }))
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Send message' }),
+      ).toBeInTheDocument()
+    })
+    // The cancelled call settles as incomplete, so the card reads Stopped
+    // and never shows a Result section.
+    await waitFor(() => {
+      expect(within(trace).getByText('Stopped')).toBeInTheDocument()
+      expect(within(trace).queryByText('Result')).toBeNull()
     })
   })
 

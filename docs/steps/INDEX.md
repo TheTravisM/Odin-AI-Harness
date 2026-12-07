@@ -37,7 +37,7 @@ Next step = first unchecked box.
 - [x] [24 Empty state and suggestions](24-empty-state-and-suggestions.md)
 
 ## Agent behavior
-- [ ] [25 Tool-call trace](25-tool-call-trace.md)
+- [x] [25 Tool-call trace](25-tool-call-trace.md)
 - [ ] [26 Approve or reject](26-approve-or-reject.md)
 
 ## Polish

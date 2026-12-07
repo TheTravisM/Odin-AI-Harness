@@ -53,12 +53,18 @@ function assistantMessage(text: string): ThreadMessage {
 }
 
 function streamOf(abortSignal: AbortSignal, messages?: ThreadMessage[], wordDelayMs = 1) {
-  return createMockAdapter({ wordDelayMs, slowDelayMs: 500, waitDelayMs: 500 })
-    .run(runOptions(abortSignal, messages)) as AsyncGenerator<ChatModelRunResult, void>
+  return createMockAdapter({
+    wordDelayMs,
+    slowDelayMs: 500,
+    waitDelayMs: 500,
+    toolDelayMs: 100,
+  }).run(runOptions(abortSignal, messages)) as AsyncGenerator<ChatModelRunResult, void>
 }
 
+// The text part of a yield — the tool scenario carries a tool-call part
+// beside it, so the lookup cannot assume position zero.
 function textOf(result: ChatModelRunResult): string {
-  const part = result.content?.[0]
+  const part = result.content?.find((candidate) => candidate.type === 'text')
   expect(part?.type).toBe('text')
   return part?.type === 'text' ? part.text : ''
 }
@@ -96,6 +102,7 @@ describe('mockAdapter', () => {
       ['write me some code', 'code'],
       ['tell me a LONG story', 'long'],
       ['please wait a moment', 'wait'],
+      ['show me the tool scenario', 'tool'],
     ] as const)('maps %p to %s', (text, expected) => {
       expect(detectScenario(text)).toBe(expected)
     })
@@ -113,6 +120,9 @@ describe('mockAdapter', () => {
     // (and thus its 5s "Still working" threshold) so both slow-reply states
     // stay reachable by keyword in the real app.
     expect(MOCK_TIMINGS.waitDelayMs).toBeGreaterThan(15000)
+    // The tool pause must be long enough to watch the trace card flip from
+    // running to done in the real app.
+    expect(MOCK_TIMINGS.toolDelayMs).toBeGreaterThanOrEqual(500)
   })
 
   describe('lastUserText', () => {
@@ -191,6 +201,48 @@ describe('mockAdapter', () => {
   it('fails the run in the error scenario', async () => {
     const iterator = streamOf(new AbortController().signal, [userMessage('oops, error')])
     await expect(collect(iterator)).rejects.toThrow('Mock error')
+  })
+
+  it('issues the tool call running, then settled with a result', async () => {
+    const iterator = streamOf(new AbortController().signal, [
+      userMessage('show me the tool scenario'),
+    ])
+
+    const nextYield = async () => {
+      const pending = iterator.next()
+      // Attach a handler synchronously: if the generator throws while the
+      // clock advances, node would otherwise report an unhandled rejection.
+      void pending.catch(() => {})
+      await vi.advanceTimersByTimeAsync(1)
+      return (await pending).value
+    }
+
+    // The first yield carries the call WITHOUT a result — while the run
+    // streams, that part inherits the message's running status.
+    const opening = (await nextYield())?.content?.[0]
+    expect(opening).toMatchObject({ type: 'tool-call', toolName: 'read_rune_stone' })
+    if (opening?.type !== 'tool-call') throw new Error('expected a tool call')
+    expect(opening.result).toBeUndefined()
+
+    // The same call re-emitted with its result after the tool delay
+    // (100 ms in the test timings) — the runtime merges by toolCallId, so
+    // the trace card flips to done.
+    const settledPending = iterator.next()
+    void settledPending.catch(() => {})
+    await vi.advanceTimersByTimeAsync(150)
+    const settled = (await settledPending).value?.content?.[0]
+    if (settled?.type !== 'tool-call') throw new Error('expected a tool call')
+    expect(settled).toMatchObject({ type: 'tool-call', toolCallId: 'call_rune_stone_1' })
+    expect(settled.result).toBeDefined()
+
+    // The closing reply streams word by word, keeping the settled call in
+    // front of the text.
+    const withText = await nextYield()
+    expect(withText?.content?.[0]).toMatchObject({ type: 'tool-call' })
+    expect(textOf(withText!)).toBe('The ')
+
+    const chunks = await collect(iterator)
+    expect(chunks.at(-1)).toContain('northern roads')
   })
 
   it('streams a fenced code block in the code scenario', async () => {
