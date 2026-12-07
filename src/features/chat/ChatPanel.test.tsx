@@ -41,6 +41,38 @@ function stubViewportMetrics(
   return { metrics, scrollCalls }
 }
 
+// Step 19 message actions all hang off a settled run, and the action bar
+// unmounts while one is in flight (hideWhenRunning), so the tests share a
+// two-step settle: Stop proves a run started, its return proves it ended.
+// Querying for the button's presence (not visibility) also sidesteps the
+// opacity-based hover reveal, which jsdom never computes.
+async function awaitRunToSettle() {
+  await waitFor(
+    () => {
+      expect(
+        screen.getByRole('button', { name: 'Stop generating' }),
+      ).toBeInTheDocument()
+    },
+    { timeout: 3000 },
+  )
+  await waitFor(
+    () => {
+      expect(
+        screen.getByRole('button', { name: 'Send message' }),
+      ).toBeInTheDocument()
+    },
+    { timeout: 8000 },
+  )
+}
+
+async function sendAndWaitForReply(text: string) {
+  fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+    target: { value: text },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+  await awaitRunToSettle()
+}
+
 describe('ChatPanel', () => {
   it('shows the empty hint and composer before the first message', () => {
     render(<ChatPanel />)
@@ -360,4 +392,254 @@ describe('ChatPanel', () => {
     // …while the partial reply stays on screen.
     expect(screen.getByText(/Hello!/)).toBeInTheDocument()
   })
+
+  it('copies a finished reply with the message copy button', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => {})
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    try {
+      const { container } = render(<ChatPanel />)
+      await sendAndWaitForReply('hello')
+      const assistantRow = container.querySelector<HTMLElement>(
+        `.${styles.assistantRow}`,
+      )
+      if (!assistantRow) throw new Error('assistant row not rendered')
+      const copyButton = within(assistantRow).getByRole('button', {
+        name: 'Copy message',
+      })
+      fireEvent.click(copyButton)
+      // The clipboard write fires on the press itself…
+      await waitFor(() => {
+        expect(writeText).toHaveBeenCalledTimes(1)
+      })
+      expect(writeText.mock.calls[0]?.[0]).toContain('Hello')
+      // …while the data-copied feedback (which swaps the glyph for a check)
+      // lands a microtask later and holds for copiedDuration.
+      await waitFor(() => {
+        expect(copyButton).toHaveAttribute('data-copied', 'true')
+      })
+      // The accessible name flips in lockstep — same store flag — and
+      // reverts when copiedDuration expires.
+      await waitFor(() => {
+        expect(copyButton).toHaveAttribute('aria-label', 'Copied')
+      })
+      await waitFor(
+        () => {
+          expect(copyButton).toHaveAttribute('aria-label', 'Copy message')
+        },
+        { timeout: 4000 },
+      )
+    } finally {
+      Reflect.deleteProperty(navigator, 'clipboard')
+    }
+  })
+
+  it('edits a user message into a switchable version', async () => {
+    const { container } = render(<ChatPanel />)
+    await sendAndWaitForReply('hello')
+    const userRow = container.querySelector<HTMLElement>(`.${styles.userRow}`)
+    if (!userRow) throw new Error('user row not rendered')
+    fireEvent.click(
+      within(userRow).getByRole('button', { name: 'Edit message' }),
+    )
+    // The inline form replaces the bubble, pre-filled with the original text.
+    const editInput = await screen.findByRole('textbox', {
+      name: 'Edit message',
+    })
+    await waitFor(() => {
+      expect(editInput).toHaveValue('hello')
+    })
+    fireEvent.change(editInput, { target: { value: 'hello edited' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save edit' }))
+    // Saving appends the edit as a sibling branch and auto-runs a reply.
+    await awaitRunToSettle()
+    // The edited version is now the active branch: the picker reads 2/2 and
+    // only "previous" is available from the newest branch.
+    const editedRow = container.querySelector<HTMLElement>(`.${styles.userRow}`)
+    if (!editedRow) throw new Error('user row not rendered after edit')
+    expect(editedRow.querySelector(`.${styles.userBubble}`)).toHaveTextContent(
+      'hello edited',
+    )
+    expect(editedRow.querySelector(`.${styles.branchCount}`)).toHaveTextContent(
+      '2/2',
+    )
+    expect(
+      within(editedRow).getByRole('button', { name: 'Previous version' }),
+    ).toBeEnabled()
+    expect(
+      within(editedRow).getByRole('button', { name: 'Next version' }),
+    ).toBeDisabled()
+    // Stepping back returns to the original message. The switch remounts the
+    // row (messages are keyed by id), so every poll re-queries the DOM.
+    fireEvent.click(
+      within(editedRow).getByRole('button', { name: 'Previous version' }),
+    )
+    await waitFor(() => {
+      const row = container.querySelector<HTMLElement>(`.${styles.userRow}`)
+      if (!row) throw new Error('user row not rendered after switch')
+      expect(row.querySelector(`.${styles.branchCount}`)).toHaveTextContent(
+        '1/2',
+      )
+      expect(row.querySelector(`.${styles.userBubble}`)).not.toHaveTextContent(
+        'edited',
+      )
+      expect(
+        within(row).getByRole('button', { name: 'Previous version' }),
+      ).toBeDisabled()
+      expect(
+        within(row).getByRole('button', { name: 'Next version' }),
+      ).toBeEnabled()
+    })
+  }, 15000)
+
+  it('retries an assistant reply into a switchable version', async () => {
+    const { container } = render(<ChatPanel />)
+    await sendAndWaitForReply('hello')
+    const assistantRow = container.querySelector<HTMLElement>(
+      `.${styles.assistantRow}`,
+    )
+    if (!assistantRow) throw new Error('assistant row not rendered')
+    fireEvent.click(within(assistantRow).getByRole('button', { name: 'Retry' }))
+    // The retry re-runs the turn as a sibling branch; wait for it to settle.
+    await awaitRunToSettle()
+    // The retried reply is the active branch: the picker reads 2/2 and only
+    // "previous" is available from the newest branch.
+    const retriedRow = container.querySelector<HTMLElement>(
+      `.${styles.assistantRow}`,
+    )
+    if (!retriedRow) throw new Error('assistant row not rendered after retry')
+    expect(retriedRow.querySelector(`.${styles.branchCount}`)).toHaveTextContent(
+      '2/2',
+    )
+    expect(
+      within(retriedRow).getByRole('button', { name: 'Previous reply' }),
+    ).toBeEnabled()
+    expect(
+      within(retriedRow).getByRole('button', { name: 'Next reply' }),
+    ).toBeDisabled()
+    // Stepping back shows the original reply…
+    fireEvent.click(
+      within(retriedRow).getByRole('button', { name: 'Previous reply' }),
+    )
+    await waitFor(() => {
+      const row = container.querySelector<HTMLElement>(
+        `.${styles.assistantRow}`,
+      )
+      if (!row) throw new Error('assistant row not rendered after switch')
+      expect(row.querySelector(`.${styles.branchCount}`)).toHaveTextContent(
+        '1/2',
+      )
+      expect(
+        within(row).getByRole('button', { name: 'Previous reply' }),
+      ).toBeDisabled()
+      expect(
+        within(row).getByRole('button', { name: 'Next reply' }),
+      ).toBeEnabled()
+    })
+    // …and stepping forward returns to the retry.
+    const originalRow = container.querySelector<HTMLElement>(
+      `.${styles.assistantRow}`,
+    )
+    if (!originalRow) throw new Error('assistant row not rendered after switch')
+    fireEvent.click(
+      within(originalRow).getByRole('button', { name: 'Next reply' }),
+    )
+    await waitFor(() => {
+      const row = container.querySelector<HTMLElement>(
+        `.${styles.assistantRow}`,
+      )
+      if (!row) throw new Error('assistant row not rendered after forward switch')
+      expect(row.querySelector(`.${styles.branchCount}`)).toHaveTextContent(
+        '2/2',
+      )
+    })
+  }, 15000)
+
+  it('cancels an edit without creating a version', async () => {
+    const { container } = render(<ChatPanel />)
+    await sendAndWaitForReply('hello')
+    const userRow = container.querySelector<HTMLElement>(`.${styles.userRow}`)
+    if (!userRow) throw new Error('user row not rendered')
+    fireEvent.click(
+      within(userRow).getByRole('button', { name: 'Edit message' }),
+    )
+    const editInput = await screen.findByRole('textbox', {
+      name: 'Edit message',
+    })
+    fireEvent.change(editInput, { target: { value: 'something else' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel edit' }))
+    // The form closes and the original bubble returns; no branch was created.
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('textbox', { name: 'Edit message' }),
+      ).not.toBeInTheDocument()
+    })
+    const restoredRow = container.querySelector<HTMLElement>(
+      `.${styles.userRow}`,
+    )
+    if (!restoredRow) throw new Error('user row not rendered after cancel')
+    expect(restoredRow.querySelector(`.${styles.userBubble}`)).toHaveTextContent(
+      'hello',
+    )
+    expect(restoredRow.querySelector(`.${styles.branchCount}`)).toBeNull()
+  }, 10000)
+
+  it('cancels an edit with the Escape key', async () => {
+    const { container } = render(<ChatPanel />)
+    await sendAndWaitForReply('hello')
+    const userRow = container.querySelector<HTMLElement>(`.${styles.userRow}`)
+    if (!userRow) throw new Error('user row not rendered')
+    fireEvent.click(
+      within(userRow).getByRole('button', { name: 'Edit message' }),
+    )
+    const editInput = await screen.findByRole('textbox', {
+      name: 'Edit message',
+    })
+    fireEvent.change(editInput, { target: { value: 'something else' } })
+    // No app wiring needed: ComposerInput cancels on Escape by default and
+    // the edit composer's canCancel is always true, so the library's
+    // document-level Escape listener ends the edit from the textarea.
+    fireEvent.keyDown(editInput, { key: 'Escape' })
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('textbox', { name: 'Edit message' }),
+      ).not.toBeInTheDocument()
+    })
+    const restoredRow = container.querySelector<HTMLElement>(
+      `.${styles.userRow}`,
+    )
+    if (!restoredRow) throw new Error('user row not rendered after Escape')
+    expect(restoredRow.querySelector(`.${styles.userBubble}`)).toHaveTextContent(
+      'hello',
+    )
+    expect(restoredRow.querySelector(`.${styles.branchCount}`)).toBeNull()
+  }, 10000)
+
+  it('hides the message actions while a reply is running', async () => {
+    const { container } = render(<ChatPanel />)
+    // The `slow` scenario pauses 1200ms, a wide window to observe the
+    // hidden-while-running state.
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'slow' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    // The run is live (Stop is up), so both action bars are unmounted.
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Stop generating' }),
+      ).toBeInTheDocument()
+    })
+    expect(container.querySelectorAll(`.${styles.actionBar}`)).toHaveLength(0)
+    // Once the stream settles the bars mount again — one per message.
+    await waitFor(
+      () => {
+        expect(
+          container.querySelectorAll(`.${styles.actionBar}`),
+        ).toHaveLength(2)
+      },
+      { timeout: 8000 },
+    )
+  }, 10000)
 })

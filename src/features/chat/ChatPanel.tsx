@@ -6,15 +6,31 @@ import {
 } from 'react'
 import {
   AuiIf,
+  ActionBarPrimitive,
   AssistantRuntimeProvider,
+  BranchPickerPrimitive,
   ComposerPrimitive,
   MessagePrimitive,
   ThreadPrimitive,
+  useAuiState,
   useLocalRuntime,
 } from '@assistant-ui/react'
 import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown'
 import remarkGfm from 'remark-gfm'
-import { ArrowDown, UserRound, Paperclip, Send, Square } from 'lucide-react'
+import {
+  ArrowDown,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Paperclip,
+  Pencil,
+  RotateCw,
+  Send,
+  Square,
+  UserRound,
+  X,
+} from 'lucide-react'
 import { Logo } from '../../components/brand/Logo'
 import { attachmentAdapter, chatAdapter } from '../../services/chatAdapter'
 import { CodeBlockHeader, CodeBlockHighlighter } from './CodeBlock'
@@ -71,19 +87,169 @@ function Markdown() {
 
 const assistantTextComponents = { Text: Markdown }
 
+// Message actions (step 19). The action bar floats beside the message: it
+// stays mounted but transparent until the row is hovered or one of its
+// buttons receives keyboard focus, so tabbing to an action reveals the bar
+// instead of focusing an invisible control. Touch devices get a persistent
+// below-the-bubble lane instead (the hover: none block in the CSS).
+// hideWhenRunning unmounts the bar while a reply streams — retry/edit only
+// make sense once the message is final.
+function CopyActionButton() {
+  // s.message.isCopied is the same store flag the primitive reads to set
+  // data-copied, so the accessible name flips to "Copied" and back in
+  // lockstep with the glyph swap — screen-reader users get the feedback.
+  const isCopied = useAuiState((s) => s.message.isCopied)
+  const label = isCopied ? 'Copied' : 'Copy message'
+  return (
+    <ActionBarPrimitive.Copy
+      className={styles.actionButton}
+      aria-label={label}
+      title={label}
+      copiedDuration={2000}
+    >
+      <Copy aria-hidden="true" size={15} className={styles.copyIcon} />
+      <Check aria-hidden="true" size={15} className={styles.copiedIcon} />
+    </ActionBarPrimitive.Copy>
+  )
+}
+
+// Retry (assistant) and edit (user) hang a new branch off the message the
+// button sits on, and this picker walks between the versions. It hides
+// itself while only one version exists; the noun keeps the accessible names
+// accurate for whichever row hosts it.
+function BranchPickerControls({ noun }: { noun: 'reply' | 'version' }) {
+  return (
+    <BranchPickerPrimitive.Root
+      className={styles.branchPicker}
+      hideWhenSingleBranch
+    >
+      <BranchPickerPrimitive.Previous
+        className={styles.actionButton}
+        aria-label={`Previous ${noun}`}
+        title={`Previous ${noun}`}
+      >
+        <ChevronLeft aria-hidden="true" size={15} />
+      </BranchPickerPrimitive.Previous>
+      <span className={styles.branchCount} aria-hidden="true">
+        <BranchPickerPrimitive.Number />
+        <span className={styles.branchCountSep}>/</span>
+        <BranchPickerPrimitive.Count />
+      </span>
+      <BranchPickerPrimitive.Next
+        className={styles.actionButton}
+        aria-label={`Next ${noun}`}
+        title={`Next ${noun}`}
+      >
+        <ChevronRight aria-hidden="true" size={15} />
+      </BranchPickerPrimitive.Next>
+    </BranchPickerPrimitive.Root>
+  )
+}
+
+// `variant` (not `role`) picks which actions the bar carries: user rows get
+// edit, assistant rows get retry. The name avoids colliding with the ARIA
+// `role` attribute the jsx-a11y linter validates.
+function MessageActionBar({ variant }: { variant: 'user' | 'assistant' }) {
+  return (
+    <ActionBarPrimitive.Root
+      className={styles.actionBar}
+      hideWhenRunning
+    >
+      <CopyActionButton />
+      {variant === 'user' && (
+        <>
+          <ActionBarPrimitive.Edit
+            className={styles.actionButton}
+            aria-label="Edit message"
+            title="Edit message"
+          >
+            <Pencil aria-hidden="true" size={15} />
+          </ActionBarPrimitive.Edit>
+          {/* Editing a user message branches it, so the picker walks the
+              edited versions just like the assistant row walks replies. */}
+          <BranchPickerControls noun="version" />
+        </>
+      )}
+      {variant === 'assistant' && (
+        <>
+          <ActionBarPrimitive.Reload
+            className={styles.actionButton}
+            aria-label="Retry"
+            title="Retry"
+          >
+            <RotateCw aria-hidden="true" size={15} />
+          </ActionBarPrimitive.Reload>
+          <BranchPickerControls noun="reply" />
+        </>
+      )}
+    </ActionBarPrimitive.Root>
+  )
+}
+
 // Message bodies (step 15): user text stays plain — only assistant replies
 // are markdown; attachments render as name chips so the paperclip's output
-// stays visible.
+// stays visible. The bubble (or the edit form while editing) is wrapped in
+// .bubbleWrap, which shrink-wraps it and gives the action bar a box to
+// anchor beside.
+
+// Editing (step 19): the inline form that replaces the user bubble while the
+// message is being edited. beginEdit has already created a dedicated edit
+// composer (isEditing=true, text pre-filled from the message), and every
+// ComposerPrimitive here binds to it through the message scope — so the
+// textarea renders the original text and typing updates it. Save appends the
+// edited message as a sibling branch of the original and auto-runs a reply;
+// Cancel drops the edit and restores the bubble.
+function UserEditComposer() {
+  // Focus the input on mount without the autoFocus attribute (jsx-a11y
+  // no-autofocus): the same ref-and-effect pattern FocusComposerOnRun uses.
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [])
+  return (
+    <ComposerPrimitive.Root className={styles.editComposer}>
+      <ComposerPrimitive.Input
+        ref={inputRef}
+        className={styles.editInput}
+        aria-label="Edit message"
+      />
+      <div className={styles.editActions}>
+        <ComposerPrimitive.Cancel
+          className={styles.editButton}
+          aria-label="Cancel edit"
+          title="Cancel edit"
+        >
+          <X aria-hidden="true" size={15} />
+        </ComposerPrimitive.Cancel>
+        <ComposerPrimitive.Send
+          className={styles.editButton}
+          aria-label="Save edit"
+          title="Save edit"
+        >
+          <Send aria-hidden="true" size={15} />
+        </ComposerPrimitive.Send>
+      </div>
+    </ComposerPrimitive.Root>
+  )
+}
 
 function UserMessage() {
+  const isEditing = useAuiState((s) => s.message.composer.isEditing)
   return (
     <MessagePrimitive.Root className={`${styles.messageRow} ${styles.userRow}`}>
-      <div className={`${styles.bubble} ${styles.userBubble}`}>
-        <span className={styles.speakerLabel}>You</span>
-        <MessagePrimitive.Attachments>
-          {({ attachment }) => <AttachmentChip name={attachment.name} />}
-        </MessagePrimitive.Attachments>
-        <MessagePrimitive.Parts />
+      <div className={styles.bubbleWrap}>
+        <MessageActionBar variant="user" />
+        {isEditing ? (
+          <UserEditComposer />
+        ) : (
+          <div className={`${styles.bubble} ${styles.userBubble}`}>
+            <span className={styles.speakerLabel}>You</span>
+            <MessagePrimitive.Attachments>
+              {({ attachment }) => <AttachmentChip name={attachment.name} />}
+            </MessagePrimitive.Attachments>
+            <MessagePrimitive.Parts />
+          </div>
+        )}
       </div>
       <span className={`${styles.avatar} ${styles.avatarUser}`}>
         <UserRound aria-hidden="true" size={18} />
@@ -98,30 +264,33 @@ function AssistantMessage() {
       <span className={styles.avatar}>
         <Logo size="sm" />
       </span>
-      <div className={`${styles.bubble} ${styles.assistantBubble}`}>
-        <span className={styles.speakerLabel}>Odin</span>
-        {/* Typing indicator: shown while the reply is running and has not
-            produced its first text token yet. */}
-        <AuiIf
-          condition={(s) => {
-            const message = s.message
-            if (message.role !== 'assistant') return false
-            if (message.status.type !== 'running') return false
-            return !message.content.some(
-              (part) => part.type === 'text' && part.text.trim() !== '',
-            )
-          }}
-        >
-          <output className={styles.typing} aria-label="Odin is typing">
-            <span className={styles.typingDot} />
-            <span className={styles.typingDot} />
-            <span className={styles.typingDot} />
-          </output>
-        </AuiIf>
-        <MessagePrimitive.Attachments>
-          {({ attachment }) => <AttachmentChip name={attachment.name} />}
-        </MessagePrimitive.Attachments>
-        <MessagePrimitive.Parts components={assistantTextComponents} />
+      <div className={styles.bubbleWrap}>
+        <MessageActionBar variant="assistant" />
+        <div className={`${styles.bubble} ${styles.assistantBubble}`}>
+          <span className={styles.speakerLabel}>Odin</span>
+          {/* Typing indicator: shown while the reply is running and has not
+              produced its first text token yet. */}
+          <AuiIf
+            condition={(s) => {
+              const message = s.message
+              if (message.role !== 'assistant') return false
+              if (message.status.type !== 'running') return false
+              return !message.content.some(
+                (part) => part.type === 'text' && part.text.trim() !== '',
+              )
+            }}
+          >
+            <output className={styles.typing} aria-label="Odin is typing">
+              <span className={styles.typingDot} />
+              <span className={styles.typingDot} />
+              <span className={styles.typingDot} />
+            </output>
+          </AuiIf>
+          <MessagePrimitive.Attachments>
+            {({ attachment }) => <AttachmentChip name={attachment.name} />}
+          </MessagePrimitive.Attachments>
+          <MessagePrimitive.Parts components={assistantTextComponents} />
+        </div>
       </div>
     </MessagePrimitive.Root>
   )
