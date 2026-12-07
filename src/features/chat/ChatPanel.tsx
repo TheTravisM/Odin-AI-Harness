@@ -34,6 +34,7 @@ import {
 } from 'lucide-react'
 import { Logo } from '../../components/brand/Logo'
 import { CodeBlockHeader, CodeBlockHighlighter } from './CodeBlock'
+import { WelcomeState } from './WelcomeState'
 import styles from './ChatPanel.module.css'
 
 function AttachmentChip({ name }: { name: string }) {
@@ -428,8 +429,11 @@ export function ChatPanel() {
             scrolling away with the content. */}
         <div className={styles.threadArea}>
           <ThreadPrimitive.Viewport className={styles.viewport}>
+            {/* Step 24: the reference's welcome empty state — the chips send
+                their prompts through the composer and the whole block
+                disappears once the first message lands. */}
             <AuiIf condition={(s) => s.thread.isEmpty}>
-              <p className={styles.emptyHint}>Ask Odin something…</p>
+              <WelcomeState />
             </AuiIf>
             {/* Children render-fn form (the components form is deprecated):
                 role picks the layout; content updates flow through the

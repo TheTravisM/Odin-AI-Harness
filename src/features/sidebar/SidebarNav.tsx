@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { History, Info, MessageCircle, Settings, Star } from 'lucide-react'
+import { DiamondDivider } from '../../components/ui/DiamondDivider'
 import { Tooltip } from '../../components/ui/Tooltip'
 import { useStarredStore } from '../threads/starredStore'
 import AboutDialog from './AboutDialog'
@@ -82,16 +83,6 @@ export default function SidebarNav({ active, onSelect }: SidebarNavProps) {
       <DiamondDivider />
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
-    </div>
-  )
-}
-
-// Hairline with a small diamond in the middle (DESIGN.md); decorative, so
-// hidden from assistive tech.
-function DiamondDivider() {
-  return (
-    <div className={styles.divider} aria-hidden="true">
-      <span className={styles.diamond} />
     </div>
   )
 }

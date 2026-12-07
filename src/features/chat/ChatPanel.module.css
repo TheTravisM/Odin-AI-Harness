@@ -74,10 +74,160 @@
   pointer-events: none;
 }
 
-.emptyHint {
-  padding: var(--space-xl) var(--space-md);
-  color: var(--color-text-muted);
+/* Welcome empty state (step 24, DESIGN.md): the reference's centered
+   column. min-height:100% centers it inside the scrolling viewport without
+   turning the viewport into a flex container, so message rows keep their
+   own layout; when the content is taller than the viewport the block grows
+   and the viewport scrolls (no clipped centering). */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 100%;
+  padding: var(--space-lg) var(--space-md);
   text-align: center;
+  /* One-shot entrance on mount, in the same language as the message rows
+     (message-in keyframe, slower duration for the larger block). Reduced
+     motion is neutered globally by base.css. */
+  animation: message-in var(--duration-slow) var(--ease-out);
+}
+
+.welcomeHeading {
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  color: var(--color-accent-strong);
+  text-wrap: balance;
+}
+
+/* DESIGN.md: the brand name in the welcome heading uses the display face. */
+.welcomeBrand {
+  font-family: var(--font-display);
+}
+
+.welcomeSubtitle {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+
+/* The shared divider stretches its hairlines to its container; this caps
+   the welcome-state divider near the reference's short rule. */
+.welcomeDivider {
+  width: min(100%, 10rem);
+}
+
+.welcomeChips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs);
+  max-width: 36rem;
+  margin-block-start: var(--space-2xs);
+}
+
+.suggestionChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-normal) var(--ease-out),
+    color var(--duration-normal) var(--ease-out),
+    transform var(--duration-normal) var(--ease-out),
+    box-shadow var(--duration-normal) var(--ease-out);
+}
+
+/* DESIGN.md motion: chips lift on hover; base.css neuters transform and
+   color transitions under reduced motion. */
+.suggestionChip:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.suggestionChip:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* Secondary scenario chips: visually quieter (smaller type, muted color,
+   no fill) but the same pill shape and one-click send. */
+.welcomeScenarios {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2xs);
+}
+
+.scenarioChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-sm);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-normal) var(--ease-out),
+    color var(--duration-normal) var(--ease-out);
+}
+
+.scenarioChip:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.scenarioChip:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* The disclosure that gates the demo chips: a quiet pill matching the
+   scenario chips, with a chevron that flips when the row opens. */
+.scenariosToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-sm);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-normal) var(--ease-out),
+    color var(--duration-normal) var(--ease-out);
+}
+
+.scenariosToggle:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.scenariosToggle:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+.scenariosChevron {
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.scenariosToggle[aria-expanded='true'] .scenariosChevron {
+  transform: rotate(180deg);
 }
 
 /* Message rows (step 15). User messages sit right in an accent-soft bubble;

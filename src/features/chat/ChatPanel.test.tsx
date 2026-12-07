@@ -98,13 +98,30 @@ function renderChatPanel(props: { threadId?: string } = {}) {
 }
 
 describe('ChatPanel', () => {
-  it('shows the empty hint and composer before the first message', async () => {
+  it('shows the welcome empty state and composer before the first message', async () => {
     renderChatPanel()
-    // Step 21: the thread list resolves asynchronously, so the empty hint
+    // Step 21: the thread list resolves asynchronously, so the empty state
     // appears a tick after mount instead of in the very first paint.
     await waitFor(() => {
-      expect(screen.getByText('Ask Odin something…')).toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', { name: 'Welcome to Odin' }),
+      ).toBeInTheDocument()
     })
+    // Step 24: the welcome block carries the subtitle and the suggestion
+    // chips on top of the composer.
+    expect(
+      screen.getByText('Ask anything. Explore without limits.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Write Code' }),
+    ).toBeInTheDocument()
+    // The demo chips stay collapsed by default: only the quiet disclosure
+    // shows, so the primary chip row matches the reference exactly.
+    const toggle = screen.getByRole('button', { name: 'Demo scenarios' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(
+      screen.queryByRole('button', { name: 'Slow reply' }),
+    ).toBeNull()
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveAttribute(
       'placeholder',
       'Type your message...',
@@ -113,13 +130,156 @@ describe('ChatPanel', () => {
     expect(screen.getByRole('button', { name: 'Send message' })).toBeInTheDocument()
   })
 
+  it('sends the Write Code chip through the code scenario', async () => {
+    const { container } = renderChatPanel()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Write Code' })).toBeInTheDocument()
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Write Code' }))
+    // The chip's prompt lands as the user's message…
+    await waitFor(() => {
+      expect(screen.getByText(/Write a code example/)).toBeInTheDocument()
+    })
+    // …and its "code" keyword routes the reply through the syntax-highlighted
+    // scenario, like the typed-keyword test does.
+    await waitFor(
+      () => {
+        expect(container.querySelector('pre code')?.textContent).toContain('greet')
+      },
+      { timeout: 5000 },
+    )
+  })
+
+  it('sends the slow-reply scenario chip', async () => {
+    renderChatPanel()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Write Code' })).toBeInTheDocument()
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Demo scenarios' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Slow reply' }))
+    await waitFor(() => {
+      expect(screen.getByText(/Show me the slow scenario/)).toBeInTheDocument()
+    })
+    // The slow scenario pauses before its first word, then streams the
+    // canned pause explanation.
+    await awaitRunToSettle()
+    expect(
+      screen.getByText(/paused before its first word/),
+    ).toBeInTheDocument()
+  })
+
+  it('sends the error-demo scenario chip', async () => {
+    renderChatPanel()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Write Code' })).toBeInTheDocument()
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Demo scenarios' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Error demo' }))
+    await waitFor(() => {
+      expect(screen.getByText(/Show me the error scenario/)).toBeInTheDocument()
+    })
+    // The error scenario fails the run, which surfaces the error notice.
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+
+  it('reveals all demo scenario chips through the disclosure', async () => {
+    renderChatPanel()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Write Code' })).toBeInTheDocument()
+    })
+    const toggle = screen.getByRole('button', { name: 'Demo scenarios' })
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    for (const label of [
+      'Slow reply',
+      'Error demo',
+      'Long reply',
+      'Wait demo',
+    ]) {
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
+    }
+    // Closing hides them again.
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(
+      screen.queryByRole('button', { name: 'Long reply' }),
+    ).toBeNull()
+  })
+
+  it('sends the long-reply scenario chip', async () => {
+    renderChatPanel()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Write Code' })).toBeInTheDocument()
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Demo scenarios' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Long reply' }))
+    // The prompt lands as the user's message and starts the long stream…
+    await waitFor(() => {
+      expect(screen.getByText(/Show me the long scenario/)).toBeInTheDocument()
+    })
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Stop generating' }),
+      ).toBeInTheDocument()
+    })
+    // …so cancel it: the chip only needs to prove its prompt routes.
+    fireEvent.click(screen.getByRole('button', { name: 'Stop generating' }))
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Send message' }),
+      ).toBeInTheDocument()
+    })
+  })
+
+  it('sends the wait-demo scenario chip', async () => {
+    renderChatPanel()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Write Code' })).toBeInTheDocument()
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Demo scenarios' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Wait demo' }))
+    // The prompt lands and the run starts. The 20s stall is the demo's
+    // whole point, so cancel as soon as the typing indicator proves it.
+    await waitFor(() => {
+      expect(screen.getByText(/Show me the wait scenario/)).toBeInTheDocument()
+    })
+    expect(
+      await screen.findByRole('status', { name: 'Odin is typing' }),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Stop generating' }))
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Send message' }),
+      ).toBeInTheDocument()
+    })
+  })
+
+  it('replaces the welcome state once the first message lands', async () => {
+    renderChatPanel()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Write Code' })).toBeInTheDocument()
+    })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'hello' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('heading', { name: 'Welcome to Odin' }),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: 'Write Code' }),
+      ).not.toBeInTheDocument()
+    })
+  })
+
   it('streams a reply when a message is sent', async () => {
     renderChatPanel()
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
       target: { value: 'hello' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
-    // The empty hint gives way to the first streamed words…
+    // The welcome state gives way to the first streamed words…
     await waitFor(() => {
       expect(screen.getByText(/Hello!/)).toBeInTheDocument()
     })
@@ -850,9 +1010,9 @@ describe('thread persistence', () => {
       },
       { timeout: 8000 },
     )
-    // Restored history replaced the empty-thread hint.
+    // Restored history replaced the welcome empty state.
     expect(
-      screen.queryByText('Ask Odin something…'),
+      screen.queryByRole('heading', { name: 'Welcome to Odin' }),
     ).not.toBeInTheDocument()
   })
 })

@@ -15,3 +15,10 @@
   width: 1.5rem;
   height: 1.5rem;
 }
+
+/* Large variant for the welcome empty state (step 24): the reference shows
+   the mark dominant above the heading. */
+.markLg {
+  width: 12rem;
+  height: 12rem;
+}

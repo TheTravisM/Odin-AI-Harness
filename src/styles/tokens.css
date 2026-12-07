@@ -69,6 +69,8 @@
     --text-lg: 1.25rem;
     --text-xl: 1.5rem;
     --text-2xl: 2rem;
+    /* Welcome heading only (step 24, DESIGN.md ~3rem). */
+    --text-3xl: 3rem;
     --leading-tight: 1.2;
     --leading-normal: 1.5;
 

@@ -66,29 +66,6 @@
   display: none;
 }
 
-.divider {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: 0 var(--space-lg);
-}
-
-.divider::before,
-.divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--color-divider);
-}
-
-.diamond {
-  flex-shrink: 0;
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--color-divider);
-  transform: rotate(45deg);
-}
-
 [data-collapsed] .label {
   position: absolute;
   width: 1px;

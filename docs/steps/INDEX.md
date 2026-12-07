@@ -34,7 +34,7 @@ Next step = first unchecked box.
 - [x] [21 Saved conversations](21-saved-conversations.md)
 - [x] [22 Thread list sidebar](22-thread-list-sidebar.md)
 - [x] [23 Saved (starred) conversations](23-saved-starred-conversations.md)
-- [ ] [24 Empty state and suggestions](24-empty-state-and-suggestions.md)
+- [x] [24 Empty state and suggestions](24-empty-state-and-suggestions.md)
 
 ## Agent behavior
 - [ ] [25 Tool-call trace](25-tool-call-trace.md)

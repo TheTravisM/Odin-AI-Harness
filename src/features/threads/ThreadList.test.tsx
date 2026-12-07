@@ -240,7 +240,9 @@ describe('ThreadList', () => {
     // New thread: the composer resets for a fresh conversation…
     fireEvent.click(screen.getByRole('button', { name: 'New thread' }))
     await waitFor(() => {
-      expect(screen.getByText('Ask Odin something…')).toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', { name: 'Welcome to Odin' }),
+      ).toBeInTheDocument()
     })
     await sendAndWaitForReply('second chat')
     // …and the second conversation joins the list beside the first.
@@ -257,7 +259,9 @@ describe('ThreadList', () => {
     // beside the titled conversation.
     fireEvent.click(screen.getByRole('button', { name: 'New thread' }))
     await waitFor(() => {
-      expect(screen.getByText('Ask Odin something…')).toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', { name: 'Welcome to Odin' }),
+      ).toBeInTheDocument()
     })
     expect(screen.queryByRole('button', { name: 'New conversation' })).toBeNull()
     expect(screen.getByRole('button', { name: 'first chat' })).toBeInTheDocument()
