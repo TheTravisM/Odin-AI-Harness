@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { attachmentAdapter } from '../../services/chatAdapter'
-import { ChatPanel } from './ChatPanel'
+import { ChatPanel, TypingIndicator } from './ChatPanel'
 import styles from './ChatPanel.module.css'
 
 // jsdom has no layout engine: scrollHeight/clientHeight are always 0, so the
@@ -389,9 +396,97 @@ describe('ChatPanel', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Send message' })).toBeInTheDocument()
     })
-    // …while the partial reply stays on screen.
+    // …while the partial reply stays on screen…
     expect(screen.getByText(/Hello!/)).toBeInTheDocument()
+    // …and is marked as partial (step 20), since the run was cancelled.
+    expect(
+      screen.getByText(/this reply is partial/),
+    ).toBeInTheDocument()
+    // Continue pre-fills the composer with a resume prompt so the partial
+    // reply can be picked up in one click. Clicking it also proves the
+    // thread composer scope resolves from inside a message: the note calls
+    // aui.composer.setText() from the message-scoped aui client.
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue(
+      'Please continue where you left off.',
+    )
   })
+
+  it('surfaces an error with retry for the error scenario', async () => {
+    render(<ChatPanel />)
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'error' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    // The thrown mock error settles the run as an error: ErrorPrimitive.Root
+    // renders role="alert" carrying the message's error text…
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(
+      /Mock error: the error scenario always fails\./,
+    )
+    // …and a retry button to re-run the turn.
+    expect(
+      within(alert).getByRole('button', { name: 'Retry' }),
+    ).toBeEnabled()
+  })
+
+  it('re-runs the failed turn when the error notice is retried', async () => {
+    const { container } = render(<ChatPanel />)
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'error' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    const staleAlert = await screen.findByRole('alert')
+    expect(staleAlert).toHaveTextContent(
+      /Mock error: the error scenario always fails\./,
+    )
+    // Retry re-runs the turn as a sibling branch, so the failed attempt's
+    // alert unmounts while the retry is in flight…
+    fireEvent.click(within(staleAlert).getByRole('button', { name: 'Retry' }))
+    await waitFor(() => {
+      expect(staleAlert.isConnected).toBe(false)
+    })
+    // …and since the mock always fails, a fresh alert settles on the retry.
+    const retriedAlert = await screen.findByRole('alert')
+    expect(retriedAlert).not.toBe(staleAlert)
+    expect(retriedAlert).toHaveTextContent(
+      /Mock error: the error scenario always fails\./,
+    )
+    // Both attempts stay walkable: the picker reads 2/2 on the assistant row.
+    const row = container.querySelector<HTMLElement>(`.${styles.assistantRow}`)
+    if (!row) throw new Error('assistant row not rendered after retry')
+    expect(
+      row.querySelector(`.${styles.branchCount}`),
+    ).toHaveTextContent('2/2')
+  })
+
+  it('shows a Still working notice after 5s without output', async () => {
+    render(<ChatPanel />)
+    // The `wait` scenario stalls 6s before its first word — past the 5s
+    // "Still working" threshold — so the notice is reachable by keyword.
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'please wait' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    // The typing indicator appears right away…
+    expect(
+      await screen.findByRole('status', { name: 'Odin is typing' }),
+    ).toBeInTheDocument()
+    // …and grows a "Still working" label once 5s pass with no text.
+    await waitFor(
+      () => {
+        expect(screen.getByText('Still working')).toBeInTheDocument()
+      },
+      { timeout: 7000 },
+    )
+    // Stop is offered alongside it; clicking it cancels the slow run so the
+    // stream does not outlive the test.
+    const stop = screen.getByRole('button', { name: 'Stop generating' })
+    expect(stop).toBeInTheDocument()
+    fireEvent.click(stop)
+    // Real-time test: the 5s threshold plus settle time needs a generous
+    // ceiling above Vitest's 5s default.
+  }, 15000)
 
   it('copies a finished reply with the message copy button', async () => {
     const writeText = vi.fn<(text: string) => Promise<void>>(async () => {})
@@ -642,4 +737,29 @@ describe('ChatPanel', () => {
       { timeout: 8000 },
     )
   }, 10000)
+})
+
+describe('TypingIndicator', () => {
+  // Fake timers make the 5s/15s thresholds instant; the real-time
+  // integration test above covers the indicator mounting inside a live
+  // thread, this one covers the escalation itself.
+  it('escalates the still-working notice after 15s of silence', () => {
+    vi.useFakeTimers()
+    try {
+      render(<TypingIndicator />)
+      expect(screen.queryByText('Still working')).not.toBeInTheDocument()
+      act(() => {
+        vi.advanceTimersByTime(5000)
+      })
+      expect(screen.getByText('Still working')).toBeInTheDocument()
+      act(() => {
+        vi.advanceTimersByTime(10000)
+      })
+      expect(
+        screen.getByText('Still working — taking longer than usual'),
+      ).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

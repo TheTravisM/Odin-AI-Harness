@@ -397,6 +397,96 @@
   }
 }
 
+/* Errors and slow replies (step 20). The "Still working" label sits beside
+   the typing dots once the 5s threshold passes with no output; muted so it
+   reads as a status note rather than part of the reply. */
+.stillWorking {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* A failed reply renders ErrorPrimitive inside the bubble. The danger left
+   border makes the block read as an alert at a glance; the message text also
+   uses --color-danger (the 4.5:1-on-surface pairing asserted in tokens.test).
+   The retry button mirrors the action-button chrome so it feels native. */
+.errorNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  margin-block-start: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-xs);
+  border-inline-start: 3px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+}
+
+.errorText {
+  flex: 1;
+  color: var(--color-danger);
+  overflow-wrap: break-word;
+}
+
+.errorRetry {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.errorRetry:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.errorRetry:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 1px;
+}
+
+/* Partial marker: a stopped (cancelled) reply gets this note so the reader
+   knows the text was cut short. Muted and small, with a stop glyph. */
+.partialNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-block-start: var(--space-2xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Continue is a text button sitting inline in the note: the same muted tone
+   at rest, underlined so it reads as an action, the accent on hover, and a
+   visible ring on keyboard focus. font: inherit keeps it in the note's type. */
+.partialContinue {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.partialContinue:hover {
+  color: var(--color-accent-strong);
+}
+
+.partialContinue:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}
+
 /* Attachment name chips — shown in the composer before send and on the
    message afterwards (the mock adapter ignores their content). */
 .attachmentChip {

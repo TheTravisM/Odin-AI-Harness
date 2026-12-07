@@ -31,6 +31,10 @@
     --color-status-online: light-dark(oklch(74.1% 0.138 163.1), oklch(78% 0.14 160));
     /* Focus ring mirrors the accent family; meets 3:1 on surface and page. */
     --color-ring: light-dark(oklch(55.3% 0.092 175.6), oklch(72% 0.11 170));
+    /* Error/danger text (step 20). Measured with culori: 7.6:1 on surface in
+       light and 6.4:1 in dark, so it clears the 4.5:1 body-text bar with room
+       to spare (asserted in tokens.test.ts). */
+    --color-danger: light-dark(oklch(45% 0.17 27), oklch(70% 0.13 27));
     /* Scrim dimming the page behind the mobile sidebar drawer; shares the
        shadow hue family so both read as the same "deep mist". */
     --color-overlay: light-dark(oklch(25% 0.02 255 / 0.35), oklch(10% 0.02 255 / 0.6));

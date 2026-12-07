@@ -24,6 +24,8 @@ const textPairs: Array<[fg: string, bg: string]> = [
   ['text-muted', 'sidebar'],
   ['placeholder', 'surface'],
   ['on-accent-soft', 'accent-soft'],
+  // Error messages render as danger-colored body text on the assistant bubble.
+  ['danger', 'surface'],
 ]
 
 // Headings and the wordmark use accent-strong; at heading sizes that is

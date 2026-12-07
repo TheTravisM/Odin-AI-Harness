@@ -28,7 +28,7 @@ Next step = first unchecked box.
 - [x] [17 Markdown](17-markdown.md)
 - [x] [18 Code blocks](18-code-blocks.md)
 - [x] [19 Message actions](19-message-actions.md)
-- [ ] [20 Errors and slow replies](20-errors-and-slow-replies.md)
+- [x] [20 Errors and slow replies](20-errors-and-slow-replies.md)
 
 ## Conversations
 - [ ] [21 Saved conversations](21-saved-conversations.md)

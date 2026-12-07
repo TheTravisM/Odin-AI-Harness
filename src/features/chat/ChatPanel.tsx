@@ -1,6 +1,7 @@
 import {
   useEffect,
   useRef,
+  useState,
   type ComponentPropsWithoutRef,
   type RefObject,
 } from 'react'
@@ -10,8 +11,10 @@ import {
   AssistantRuntimeProvider,
   BranchPickerPrimitive,
   ComposerPrimitive,
+  ErrorPrimitive,
   MessagePrimitive,
   ThreadPrimitive,
+  useAui,
   useAuiState,
   useLocalRuntime,
 } from '@assistant-ui/react'
@@ -258,6 +261,115 @@ function UserMessage() {
   )
 }
 
+// Step 20: the typing indicator doubles as the slow-reply signal. The three
+// pulsing dots appear immediately; if no text token lands within
+// STILL_WORKING_AFTER_MS, a "Still working" label joins them so a long pause
+// reads as progress rather than a hang, and LONG_WAIT_AFTER_MS escalates the
+// label once the wait drags on so the reader knows the pause is acknowledged.
+// AuiIf unmounts this as soon as the first token arrives (or the run is
+// cancelled), which clears both timers via the effect cleanup — no stray
+// label can outlive the run. Exported for the fake-timer unit test: the
+// escalation thresholds are the behaviour under test, and a real-time run
+// would need 15s of silence to reach them.
+const STILL_WORKING_AFTER_MS = 5000
+const LONG_WAIT_AFTER_MS = 15000
+
+export function TypingIndicator() {
+  const [stillWorking, setStillWorking] = useState(false)
+  const [longWait, setLongWait] = useState(false)
+  useEffect(() => {
+    const still = setTimeout(() => setStillWorking(true), STILL_WORKING_AFTER_MS)
+    const long = setTimeout(() => setLongWait(true), LONG_WAIT_AFTER_MS)
+    return () => {
+      clearTimeout(still)
+      clearTimeout(long)
+    }
+  }, [])
+  return (
+    <output className={styles.typing} aria-label="Odin is typing">
+      <span className={styles.typingDot} />
+      <span className={styles.typingDot} />
+      <span className={styles.typingDot} />
+      {stillWorking && (
+        <span className={styles.stillWorking}>
+          {longWait
+            ? 'Still working — taking longer than usual'
+            : 'Still working'}
+        </span>
+      )}
+    </output>
+  )
+}
+
+// Step 20: a failed reply (the `error` scenario) ends in an incomplete/error
+// status. ErrorPrimitive.Root is gated behind AuiIf because it always renders
+// a div — without the gate every assistant bubble would carry an empty alert.
+// Inside the gate it renders role="alert" (the run has settled, so runState is
+// not "in-progress"), Message fills in the thrown error's text itself, and the
+// Retry button re-runs the turn.
+function AssistantErrorNotice() {
+  return (
+    <AuiIf
+      condition={(s) => {
+        const message = s.message
+        if (message.role !== 'assistant') return false
+        return (
+          message.status.type === 'incomplete' &&
+          message.status.reason === 'error'
+        )
+      }}
+    >
+      <ErrorPrimitive.Root className={styles.errorNotice}>
+        <ErrorPrimitive.Message className={styles.errorText} />
+        <ActionBarPrimitive.Reload
+          className={styles.errorRetry}
+          aria-label="Retry"
+          title="Retry"
+        >
+          <RotateCw aria-hidden="true" size={15} />
+        </ActionBarPrimitive.Reload>
+      </ErrorPrimitive.Root>
+    </AuiIf>
+  )
+}
+
+// Step 20: clicking Stop ends the run with an incomplete/cancelled status.
+// The streamed text stays, so this note marks the reply as partial — the
+// reader knows it was cut short rather than finished. Continue pre-fills the
+// composer with a resume prompt so the reply can be picked up in one click.
+// Note: inside MessagePrimitive.Root the `composer` scope is shadowed by the
+// message's own composer (edit/no-op runtime), so the thread composer must
+// be reached through the `thread` scope instead.
+const CONTINUE_PROMPT = 'Please continue where you left off.'
+
+function PartialReplyNote() {
+  const aui = useAui()
+  return (
+    <AuiIf
+      condition={(s) => {
+        const message = s.message
+        if (message.role !== 'assistant') return false
+        return (
+          message.status.type === 'incomplete' &&
+          message.status.reason === 'cancelled'
+        )
+      }}
+    >
+      <p className={styles.partialNote}>
+        <Square aria-hidden="true" size={12} />
+        <span>Stopped — this reply is partial</span>
+        <button
+          type="button"
+          className={styles.partialContinue}
+          onClick={() => aui.thread.composer().setText(CONTINUE_PROMPT)}
+        >
+          Continue
+        </button>
+      </p>
+    </AuiIf>
+  )
+}
+
 function AssistantMessage() {
   return (
     <MessagePrimitive.Root className={`${styles.messageRow} ${styles.assistantRow}`}>
@@ -280,16 +392,16 @@ function AssistantMessage() {
               )
             }}
           >
-            <output className={styles.typing} aria-label="Odin is typing">
-              <span className={styles.typingDot} />
-              <span className={styles.typingDot} />
-              <span className={styles.typingDot} />
-            </output>
+            <TypingIndicator />
           </AuiIf>
           <MessagePrimitive.Attachments>
             {({ attachment }) => <AttachmentChip name={attachment.name} />}
           </MessagePrimitive.Attachments>
           <MessagePrimitive.Parts components={assistantTextComponents} />
+          {/* Step 20: a failed reply shows the error + retry; a stopped reply
+              shows the partial marker. Both are mutually exclusive states. */}
+          <AssistantErrorNotice />
+          <PartialReplyNote />
         </div>
       </div>
     </MessagePrimitive.Root>

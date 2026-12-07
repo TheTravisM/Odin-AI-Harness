@@ -7,18 +7,29 @@ import type {
 // Mock chat adapter (step 12): streams canned markdown word by word so the
 // chat core can be built before the real API exists (step 32 swaps it out).
 
-export type ScenarioId = 'default' | 'slow' | 'error' | 'code' | 'long'
+export type ScenarioId = 'default' | 'slow' | 'error' | 'code' | 'long' | 'wait'
 
 /** Delays in milliseconds; tests pass small values so they run fast. */
 export interface MockTimings {
   wordDelayMs: number
   /** Pause before the first word of the `slow` scenario. */
   slowDelayMs: number
+  /**
+   * Stall before the first word of the `wait` scenario. Kept above ChatPanel's
+   * 15s escalation threshold (and thus its 5s "Still working" threshold) so
+   * both slow-reply states are reachable by keyword (the real-adapter tests
+   * cannot shrink this value).
+   */
+  waitDelayMs: number
 }
 
-export const MOCK_TIMINGS: MockTimings = { wordDelayMs: 30, slowDelayMs: 1200 }
+export const MOCK_TIMINGS: MockTimings = {
+  wordDelayMs: 30,
+  slowDelayMs: 1200,
+  waitDelayMs: 20000,
+}
 
-const SCENARIOS: readonly ScenarioId[] = ['slow', 'error', 'code', 'long']
+const SCENARIOS: readonly ScenarioId[] = ['slow', 'error', 'code', 'long', 'wait']
 
 // A keyword anywhere in the last user message (case-insensitive) selects the
 // scenario; anything else gets the default reply.
@@ -46,8 +57,8 @@ export function lastUserText(messages: readonly ThreadMessage[]): string {
 const REPLIES: Record<Exclude<ScenarioId, 'error'>, string> = {
   default:
     "Hello! I'm **Odin**, running in mock mode.\n\n" +
-    'I stream this reply word by word. Send `slow`, `error`, `code`, or `long` ' +
-    'to see the other scenarios.\n\n' +
+    'I stream this reply word by word. Send `slow`, `error`, `code`, `long`, or ' +
+    '`wait` to see the other scenarios.\n\n' +
     // The markdown demo gives step 17's table, list and link styles
     // something real to render in the default thread.
     'Markdown works too — a [link](https://example.com), a short list,\n\n' +
@@ -82,6 +93,10 @@ const REPLIES: Record<Exclude<ScenarioId, 'error'>, string> = {
     'steps has a fair chance. ' +
     'That is all — a deliberately wordy answer from a deliberately simple ' +
     'adapter.',
+  wait:
+    'That pause was deliberate. The `wait` scenario stalls long enough to ' +
+    'show what a slow reply looks like, so you can watch it unfold and ' +
+    'press Stop if you want to cancel. How are you doing?',
 }
 
 // Resolves after `ms` or immediately when the signal aborts, so a cancelled
@@ -105,7 +120,7 @@ function sleep(ms: number, abortSignal: AbortSignal): Promise<void> {
 }
 
 export function createMockAdapter(timings: Partial<MockTimings> = {}): ChatModelAdapter {
-  const { wordDelayMs, slowDelayMs } = { ...MOCK_TIMINGS, ...timings }
+  const { wordDelayMs, slowDelayMs, waitDelayMs } = { ...MOCK_TIMINGS, ...timings }
 
   return {
     async *run({ messages, abortSignal }: ChatModelRunOptions) {
@@ -113,6 +128,9 @@ export function createMockAdapter(timings: Partial<MockTimings> = {}): ChatModel
 
       if (scenario === 'slow') {
         await sleep(slowDelayMs, abortSignal)
+      }
+      if (scenario === 'wait') {
+        await sleep(waitDelayMs, abortSignal)
       }
       if (abortSignal.aborted) return
 

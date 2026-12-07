@@ -53,7 +53,7 @@ function assistantMessage(text: string): ThreadMessage {
 }
 
 function streamOf(abortSignal: AbortSignal, messages?: ThreadMessage[], wordDelayMs = 1) {
-  return createMockAdapter({ wordDelayMs, slowDelayMs: 500 })
+  return createMockAdapter({ wordDelayMs, slowDelayMs: 500, waitDelayMs: 500 })
     .run(runOptions(abortSignal, messages)) as AsyncGenerator<ChatModelRunResult, void>
 }
 
@@ -95,6 +95,7 @@ describe('mockAdapter', () => {
       ['what is an ERROR here', 'error'],
       ['write me some code', 'code'],
       ['tell me a LONG story', 'long'],
+      ['please wait a moment', 'wait'],
     ] as const)('maps %p to %s', (text, expected) => {
       expect(detectScenario(text)).toBe(expected)
     })
@@ -108,6 +109,10 @@ describe('mockAdapter', () => {
   it('keeps the mock timings sane', () => {
     expect(MOCK_TIMINGS.wordDelayMs).toBeGreaterThan(0)
     expect(MOCK_TIMINGS.slowDelayMs).toBeGreaterThan(MOCK_TIMINGS.wordDelayMs)
+    // The wait scenario must stall past ChatPanel's 15s escalation threshold
+    // (and thus its 5s "Still working" threshold) so both slow-reply states
+    // stay reachable by keyword in the real app.
+    expect(MOCK_TIMINGS.waitDelayMs).toBeGreaterThan(15000)
   })
 
   describe('lastUserText', () => {
@@ -164,6 +169,23 @@ describe('mockAdapter', () => {
     await vi.advanceTimersByTimeAsync(1)
     const first = await pending
     expect(textOf(first.value!)).toBe('This ')
+  })
+
+  it('stalls longer than the still-working threshold in the wait scenario', async () => {
+    const iterator = streamOf(new AbortController().signal, [userMessage('please wait')])
+    const pending = iterator.next()
+    let settled = false
+    void pending.then(() => {
+      settled = true
+    })
+    // The wait delay (500 here) fires at t=500, but the first word only
+    // yields after its own word delay at t=501 — mirroring the slow pause
+    // with a delay the app keeps above the 5s "Still working" threshold.
+    await vi.advanceTimersByTimeAsync(500)
+    expect(settled).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    const first = await pending
+    expect(textOf(first.value!)).toBe('That ')
   })
 
   it('fails the run in the error scenario', async () => {
