@@ -42,7 +42,7 @@ Next step = first unchecked box.
 
 ## Polish
 - [x] [27 Motion polish](27-motion-polish.md)
-- [ ] [28 Responsive pass](28-responsive-pass.md)
+- [x] [28 Responsive pass](28-responsive-pass.md)
 
 ## Quality
 - [ ] [29 Accessibility pass](29-accessibility-pass.md)

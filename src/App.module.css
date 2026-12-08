@@ -175,8 +175,12 @@
 /* Phones: the card fills the screen — no page margin, radius, or border.
    One column; the sidebar column and its toggle hide, and the drawer trigger
    in .mainTop opens the sidebar as a dialog instead. Guarantees no horizontal
-   scroll down to 320px. */
-@media (max-width: 40rem) {
+   scroll down to 320px.
+   The second clause (step 28 suggestion) catches landscape phones, which are
+   wider than 40rem but too short for the desktop layout: a coarse pointer on
+   a viewport under 30rem tall. Keep it in sync with MOBILE_QUERY in App.tsx
+   and the drawer trigger query in SidebarDrawer.module.css. */
+@media (max-width: 40rem), (pointer: coarse) and (max-height: 30rem) {
   /* Safe-area insets (step 28; viewport-fit=cover in index.html makes these
      non-zero): the card keeps clear of the notch and the home indicator
      instead of sliding under them. Zero on every device without a cutout. */

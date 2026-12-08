@@ -456,6 +456,10 @@
 .editInput {
   width: min(20rem, 60vw);
   min-height: 2.25rem;
+  /* Same auto-grow as the composer (step 28 suggestion), capped so a long
+     rewrite can't push the message actions off-screen. */
+  field-sizing: content;
+  max-height: 40vh;
   resize: none;
   padding: var(--space-2xs) var(--space-xs);
   background: transparent;
@@ -686,6 +690,13 @@
   flex: 1;
   min-width: 0;
   min-height: 2.25rem;
+  /* Step 28 suggestion: auto-grow with the content (DESIGN.md's modern-CSS
+     list) — the library never resizes the textarea itself, so multi-line
+     drafts used to scroll inside a fixed box. Browsers without field-sizing
+     ignore it and keep the old behavior; the cap keeps a huge paste from
+     squeezing the thread out of the column. */
+  field-sizing: content;
+  max-height: 40vh;
   resize: none;
   padding: var(--space-2xs) var(--space-xs);
   background: transparent;

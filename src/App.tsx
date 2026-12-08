@@ -23,8 +23,11 @@ import {
 } from './features/threads/threadUrl'
 import styles from './App.module.css'
 
-// Same boundary as the phone media query in App.module.css.
-const MOBILE_QUERY = '(max-width: 40rem)'
+// Same boundary as the phone media query in App.module.css, landscape
+// phones included (step 28 suggestion): matchMedia accepts comma-separated
+// query lists, so this mirrors the combined @media condition exactly.
+const MOBILE_QUERY =
+  '(max-width: 40rem), (pointer: coarse) and (max-height: 30rem)'
 
 function App() {
   const theme = useThemeStore((state) => state.theme)

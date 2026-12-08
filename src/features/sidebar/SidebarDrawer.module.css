@@ -8,7 +8,9 @@ button.trigger {
   display: none;
 }
 
-@media (max-width: 40rem) {
+/* Same phone boundary as App.module.css's phone block, landscape phones
+   included (step 28 suggestion) — keep all three in sync. */
+@media (max-width: 40rem), (pointer: coarse) and (max-height: 30rem) {
   button.trigger {
     display: inline-flex;
   }
