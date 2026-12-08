@@ -38,10 +38,14 @@ export function useOdinRuntime(
     [],
   )
   // `threadId` picks the thread to display; `undefined` starts a new one.
+  // Step 26: the erase_rune_stones tool is a human-in-the-loop tool — a run
+  // that ends on its unsettled call pauses instead of continuing, until the
+  // trace card settles it with addResult().
   return useRemoteThreadListRuntime({
     runtimeHook: () =>
       useLocalRuntime(chatAdapter, {
         adapters: { attachments: attachmentAdapter },
+        unstable_humanToolNames: ['erase_rune_stones'],
       }),
     adapter: listAdapter,
     threadId,

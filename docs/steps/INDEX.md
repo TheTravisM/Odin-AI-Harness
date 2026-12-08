@@ -38,7 +38,7 @@ Next step = first unchecked box.
 
 ## Agent behavior
 - [x] [25 Tool-call trace](25-tool-call-trace.md)
-- [ ] [26 Approve or reject](26-approve-or-reject.md)
+- [x] [26 Approve or reject](26-approve-or-reject.md)
 
 ## Polish
 - [ ] [27 Motion polish](27-motion-polish.md)

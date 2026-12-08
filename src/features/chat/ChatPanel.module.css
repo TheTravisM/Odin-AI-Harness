@@ -1030,3 +1030,65 @@
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
+
+/* Approval controls (step 26): the Approve/Reject pair renders only while
+   the card reads Awaiting approval; clicking either settles the call and
+   the buttons unmount when the status flips. They are real buttons, so
+   keyboard users reach them by Tab and the focus ring marks them.
+   Contrast (measured with culori, both schemes): Approve pairs
+   --color-on-accent-soft on --color-accent-soft — the same 4.5:1-asserted
+   combo the state badges use; an accent-fill solid was rejected because
+   no text token reaches 4.5:1 on it in light mode (the send button gets
+   away with it because only its glyph sits on the fill). The
+   --color-accent-strong border keeps the pill's edge above the 3:1
+   non-text floor against the trace body. Reject is --color-danger text
+   and border on the surface bubble — the asserted 4.5:1 danger pair. */
+.approvalRow {
+  display: flex;
+  gap: var(--space-2xs);
+  margin-block-start: var(--space-xs);
+}
+
+.approveButton,
+.rejectButton {
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-full);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.approveButton:focus-visible,
+.rejectButton:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+.approveButton {
+  border: 1px solid var(--color-accent-strong);
+  background: var(--color-accent-soft);
+  color: var(--color-on-accent-soft);
+}
+
+.rejectButton {
+  border: 1px solid var(--color-danger);
+  background: transparent;
+  color: var(--color-danger);
+}
+
+/* Suggestion pass after step 26: the note says why the pause exists, and
+   the pair locks after the first click so a double-click cannot settle
+   the call twice before the runtime flips the status. The disabled dim
+   follows the same convention as the other buttons in this file. */
+.approvalNote {
+  margin-block-start: var(--space-xs);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.approveButton:disabled,
+.rejectButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

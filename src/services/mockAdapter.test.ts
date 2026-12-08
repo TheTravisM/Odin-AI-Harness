@@ -3,8 +3,15 @@ import type {
   ChatModelRunOptions,
   ChatModelRunResult,
   ThreadMessage,
+  ToolCallMessagePart,
 } from '@assistant-ui/react'
-import { MOCK_TIMINGS, createMockAdapter, detectScenario, lastUserText } from './mockAdapter'
+import {
+  APPROVAL_CALL,
+  MOCK_TIMINGS,
+  createMockAdapter,
+  detectScenario,
+  lastUserText,
+} from './mockAdapter'
 
 function runOptions(abortSignal: AbortSignal, messages: ThreadMessage[] = []): ChatModelRunOptions {
   // run() only reads messages and abortSignal; the other fields satisfy the
@@ -103,6 +110,9 @@ describe('mockAdapter', () => {
       ['tell me a LONG story', 'long'],
       ['please wait a moment', 'wait'],
       ['show me the tool scenario', 'tool'],
+      // The keyword is a substring of no other scenario, and no other
+      // keyword is a substring of it, so detection order never shadows it.
+      ['approve the risky action', 'approve'],
     ] as const)('maps %p to %s', (text, expected) => {
       expect(detectScenario(text)).toBe(expected)
     })
@@ -110,6 +120,11 @@ describe('mockAdapter', () => {
     it('falls back to the default reply without a keyword', () => {
       expect(detectScenario('hello there')).toBe('default')
       expect(detectScenario('')).toBe('default')
+      // Near miss: "approval" does NOT contain the keyword "approve"
+      // ("approv-a-l" vs "approv-e"), so approval prompts must phrase the
+      // keyword explicitly — the welcome chip does ("Approve the risky
+      // action.").
+      expect(detectScenario('show me the approval scenario')).toBe('default')
     })
   })
 
@@ -243,6 +258,84 @@ describe('mockAdapter', () => {
 
     const chunks = await collect(iterator)
     expect(chunks.at(-1)).toContain('northern roads')
+  })
+
+  // The resumed roundtrip receives the settled message through
+  // unstable_getMessage() (the `messages` parameter excludes it), so the
+  // fakes below mirror that contract: the decision lives on the call's
+  // result, exactly as addResult() left it.
+  function settledApprovalMessage(approved: boolean): ThreadMessage {
+    messageSeq += 1
+    const call: ToolCallMessagePart = {
+      ...APPROVAL_CALL,
+      result: { approved },
+    }
+    return {
+      id: `assistant-${messageSeq}`,
+      createdAt: new Date(),
+      role: 'assistant',
+      content: [call],
+      status: { type: 'requires-action', reason: 'tool-calls' },
+      metadata: {
+        unstable_state: null,
+        unstable_annotations: [],
+        unstable_data: [],
+        steps: [],
+        custom: {},
+      },
+    }
+  }
+
+  function approvalResumeOptions(approved: boolean): ChatModelRunOptions {
+    const settled = settledApprovalMessage(approved)
+    return {
+      messages: [userMessage('approve the risky action')],
+      runConfig: {},
+      abortSignal: new AbortController().signal,
+      context: {},
+      unstable_getMessage: () => settled,
+    }
+  }
+
+  function approveStreamOf(options: ChatModelRunOptions) {
+    return createMockAdapter({
+      wordDelayMs: 1,
+      slowDelayMs: 500,
+      waitDelayMs: 500,
+      toolDelayMs: 100,
+    }).run(options) as AsyncGenerator<ChatModelRunResult, void>
+  }
+
+  it('pauses the approve scenario on an unsettled call with requires-action status', async () => {
+    const iterator = streamOf(new AbortController().signal, [
+      userMessage('approve the risky action'),
+    ])
+    const pending = iterator.next()
+    void pending.catch(() => {})
+    await vi.advanceTimersByTimeAsync(1)
+    const { done, value } = await pending
+    // The one and only yield: the risky call WITHOUT a result, paired with
+    // the requires-action status shouldContinue checks to stop the run.
+    expect(done).toBe(false)
+    expect(value?.status).toMatchObject({
+      type: 'requires-action',
+      reason: 'tool-calls',
+    })
+    const part = value?.content?.[0]
+    if (part?.type !== 'tool-call') throw new Error('expected a tool call')
+    expect(part).toMatchObject({ toolName: 'erase_rune_stones' })
+    expect(part.result).toBeUndefined()
+    // Nothing follows — the generator ends and waits for the human choice.
+    expect((await iterator.next()).done).toBe(true)
+  })
+
+  it.each([
+    [true, 'archive has been erased'],
+    [false, 'archive stands untouched'],
+  ] as const)('streams the %s decision outcome on the resumed roundtrip', async (approved, expected) => {
+    const chunks = await collect(approveStreamOf(approvalResumeOptions(approved)))
+    expect(chunks.length).toBeGreaterThan(3)
+    expect(chunks.at(-1)).toContain(expected)
   })
 
   it('streams a fenced code block in the code scenario', async () => {

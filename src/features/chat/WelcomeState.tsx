@@ -8,6 +8,7 @@ import {
   FileText,
   Hourglass,
   Lightbulb,
+  ShieldAlert,
   Snail,
   Sparkles,
   Stone,
@@ -60,6 +61,10 @@ const SCENARIO_SUGGESTIONS: readonly Suggestion[] = [
   { label: 'Long reply', prompt: 'Show me the long scenario.', Icon: BookOpen },
   { label: 'Wait demo', prompt: 'Show me the wait scenario.', Icon: Hourglass },
   { label: 'Tool trace', prompt: 'Show me the tool scenario.', Icon: Stone },
+  // Step 26: the approval chip's prompt carries the `approve` keyword —
+  // note "approval" does NOT contain it as a substring — so the run pauses
+  // on the risky call until Approve or Reject is clicked.
+  { label: 'Approval flow', prompt: 'Approve the risky action.', Icon: ShieldAlert },
 ]
 
 // Welcome empty state (step 24): the reference's centered column — the mark,

@@ -196,6 +196,7 @@ describe('ChatPanel', () => {
       'Long reply',
       'Wait demo',
       'Tool trace',
+      'Approval flow',
     ]) {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
     }
@@ -320,6 +321,72 @@ describe('ChatPanel', () => {
       expect(within(trace).getByText('Stopped')).toBeInTheDocument()
       expect(within(trace).queryByText('Result')).toBeNull()
     })
+  })
+
+  // Step 26 helpers: the approval scenario pauses on the risky call, so
+  // every test starts by driving the Disclosure → chip → awaiting trace.
+  async function startApprovalRun(container: HTMLElement) {
+    fireEvent.click(screen.getByRole('button', { name: 'Demo scenarios' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Approval flow' }))
+    const trace = await waitFor<HTMLElement>(() => {
+      const element = container.querySelector<HTMLElement>(`.${styles.trace}`)
+      expect(element).not.toBeNull()
+      return element!
+    })
+    await waitFor(() => {
+      expect(
+        within(trace).getByText('Awaiting approval'),
+      ).toBeInTheDocument()
+    })
+    return trace
+  }
+
+  it('holds the approve scenario until a choice is made, then proceeds on Approve', async () => {
+    const { container } = renderChatPanel()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Write Code' })).toBeInTheDocument()
+    })
+    const trace = await startApprovalRun(container)
+    // Nothing proceeds until the choice: the run is paused (Send is back,
+    // Stop is gone) and neither outcome has streamed.
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Send message' }),
+      ).toBeInTheDocument()
+    })
+    expect(
+      screen.queryByRole('button', { name: 'Stop generating' }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText(/archive has been erased/)).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(/archive stands untouched/),
+    ).not.toBeInTheDocument()
+    // Approving settles the call and resumes the run with the outcome.
+    fireEvent.click(within(trace).getByRole('button', { name: 'Approve' }))
+    await awaitRunToSettle()
+    await waitFor(() => {
+      expect(within(trace).getByText('Done')).toBeInTheDocument()
+      expect(screen.getByText(/archive has been erased/)).toBeInTheDocument()
+    })
+    // The buttons are gone once the call is settled.
+    expect(
+      within(trace).queryByRole('button', { name: 'Approve' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('cancels the risky action when the choice is Reject', async () => {
+    const { container } = renderChatPanel()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Write Code' })).toBeInTheDocument()
+    })
+    const trace = await startApprovalRun(container)
+    fireEvent.click(within(trace).getByRole('button', { name: 'Reject' }))
+    await awaitRunToSettle()
+    await waitFor(() => {
+      expect(within(trace).getByText('Done')).toBeInTheDocument()
+      expect(screen.getByText(/archive stands untouched/)).toBeInTheDocument()
+    })
+    expect(screen.queryByText(/archive has been erased/)).not.toBeInTheDocument()
   })
 
   it('replaces the welcome state once the first message lands', async () => {

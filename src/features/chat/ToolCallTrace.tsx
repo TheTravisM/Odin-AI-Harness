@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ToolCallMessagePartProps } from '@assistant-ui/react'
 import { Check, ChevronDown, Hourglass, Square, Stone } from 'lucide-react'
 import styles from './ChatPanel.module.css'
@@ -13,17 +13,44 @@ import styles from './ChatPanel.module.css'
 // state so the card starts open and the toggle stays controlled.
 //
 // The badge narrates all four runtime-derived statuses: complete → Done,
-// running → Running (pulsing), requires-action → Awaiting approval (step
-// 26 wires the approve/reject controls to this state), and any incomplete
-// status — cancelled, errored — → Stopped. Only Running pulses.
+// running → Running (pulsing), requires-action → Awaiting approval, and any
+// incomplete status — cancelled, errored — → Stopped. Only Running pulses.
+// Step 26: while the call awaits action, the body carries a pending note
+// and the Approve/Reject pair. The buttons settle the call through
+// addResult() — the runtime resumes the paused run from that very mutation,
+// and the buttons unmount when the status flips. Native buttons keep them
+// keyboard accessible, and Escape is the keyboard-only path to Reject.
 export function ToolCallTrace({
   toolName,
   argsText,
   result,
   status,
+  addResult,
 }: ToolCallMessagePartProps) {
   const [open, setOpen] = useState(true)
+  // Locks the pair the instant a decision lands: the runtime needs one
+  // render to flip the status, so without this a double-click could
+  // settle the same call twice.
+  const [decided, setDecided] = useState(false)
   const state = traceState(status)
+
+  // Escape rejects while the call awaits (and only then) — the listener is
+  // torn down with the awaiting state or the click decision.
+  useEffect(() => {
+    if (state !== 'awaiting' || decided) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setDecided(true)
+      addResult({ approved: false })
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [state, decided, addResult])
+
+  const decide = (approved: boolean) => {
+    setDecided(true)
+    addResult({ approved })
+  }
   return (
     <details
       className={styles.trace}
@@ -47,6 +74,29 @@ export function ToolCallTrace({
       <div className={styles.traceBody}>
         <p className={styles.traceField}>Input</p>
         <pre className={styles.tracePayload}>{prettyJson(argsText)}</pre>
+        {state === 'awaiting' && (
+          <>
+            <p className={styles.approvalNote}>Risky action pending your choice.</p>
+            <div className={styles.approvalRow}>
+              <button
+                type="button"
+                className={styles.approveButton}
+                disabled={decided}
+                onClick={() => decide(true)}
+              >
+                Approve
+              </button>
+              <button
+                type="button"
+                className={styles.rejectButton}
+                disabled={decided}
+                onClick={() => decide(false)}
+              >
+                Reject
+              </button>
+            </div>
+          </>
+        )}
         {result !== undefined && (
           <>
             <p className={styles.traceField}>Result</p>
