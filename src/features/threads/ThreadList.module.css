@@ -141,3 +141,17 @@
 .dialogDelete:hover {
   background: color-mix(in oklch, var(--color-danger) 10%, transparent);
 }
+
+/* Responsive pass (step 28): rows and dialog actions are at least 44px
+   (2.75rem) on touch; the row's star/delete buttons reach it through
+   IconButton's own coarse-pointer rule. */
+@media (pointer: coarse) {
+  .newButton,
+  .itemTrigger {
+    min-height: 2.75rem;
+  }
+
+  .dialogActions button {
+    min-height: 2.75rem;
+  }
+}

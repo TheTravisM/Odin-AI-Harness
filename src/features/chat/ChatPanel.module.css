@@ -641,6 +641,10 @@
    message afterwards (the mock adapter ignores their content). */
 .attachmentChip {
   display: inline-block;
+  /* Long file names wrap instead of stretching the bubble past the row
+     (step 28's 320px no-overflow audit). */
+  max-width: 100%;
+  overflow-wrap: break-word;
   padding: var(--space-2xs) var(--space-xs);
   border-radius: var(--radius-full);
   background: var(--color-accent-soft);
@@ -1183,4 +1187,33 @@
 
 .welcomeScenarios > :nth-child(6) {
   animation-delay: 250ms;
+}
+
+/* Responsive pass (step 28): every tap target is at least 44px (2.75rem,
+   Apple HIG / WCAG 2.5.5 size) on coarse pointers — controls that are
+   already that big keep their size, and pointer-device layouts stay as
+   compact as the reference draws them. The chips and buttons grow in
+   height only, so their pill shapes survive. */
+@media (pointer: coarse) {
+  .scrollToBottom,
+  .actionButton,
+  .copyButton,
+  .errorRetry,
+  .editButton,
+  .attach,
+  .send,
+  .stop {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .suggestionChip,
+  .scenarioChip,
+  .scenariosToggle,
+  .approveButton,
+  .rejectButton,
+  .traceSummary,
+  .partialContinue {
+    min-height: 2.75rem;
+  }
 }

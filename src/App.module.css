@@ -177,8 +177,15 @@
    in .mainTop opens the sidebar as a dialog instead. Guarantees no horizontal
    scroll down to 320px. */
 @media (max-width: 40rem) {
+  /* Safe-area insets (step 28; viewport-fit=cover in index.html makes these
+     non-zero): the card keeps clear of the notch and the home indicator
+     instead of sliding under them. Zero on every device without a cutout. */
   .page {
-    padding: 0;
+    padding:
+      env(safe-area-inset-top)
+      env(safe-area-inset-right)
+      env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
   }
 
   .card {

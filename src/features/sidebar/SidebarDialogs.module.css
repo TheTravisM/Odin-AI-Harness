@@ -1,6 +1,9 @@
 /* Body styles for the Settings and About dialogs (step 10). */
 .themeGroup {
   display: flex;
+  /* Wraps on narrow screens (step 28's 320px audit) so the three radios
+     never squeeze past the dialog's padding. */
+  flex-wrap: wrap;
   gap: var(--space-md);
   margin: 0;
   padding: 0;
@@ -40,4 +43,12 @@
   padding-left: var(--space-lg);
   font-size: var(--text-sm);
   color: var(--color-text);
+}
+
+/* Responsive pass (step 28): the radio labels are tap targets, so they
+   reach at least 44px (2.75rem) on touch. */
+@media (pointer: coarse) {
+  .themeOption {
+    min-height: 2.75rem;
+  }
 }

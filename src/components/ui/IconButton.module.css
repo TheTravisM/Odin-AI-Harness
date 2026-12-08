@@ -37,3 +37,12 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Responsive pass (step 28): icon-only buttons are at least 44px (2.75rem)
+   on touch; the compact padding stays on pointer devices. */
+@media (pointer: coarse) {
+  .base {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}

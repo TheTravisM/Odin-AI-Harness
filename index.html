@@ -7,7 +7,15 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover lets env(safe-area-inset-*) deliver the notch and
+         home-indicator insets (App.module.css / SidebarDrawer inset the card);
+         interactive-widget=resizes-content makes Android shrink the layout
+         viewport when the soft keyboard opens, so 100dvh keeps the composer
+         visible. Both are ignored by browsers that don't know them. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <script>
       /* Apply the saved theme before first paint so the wrong scheme never
          flashes. Mirrors the zustand persist storage written by

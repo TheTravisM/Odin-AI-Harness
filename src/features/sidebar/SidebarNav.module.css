@@ -80,3 +80,11 @@
   gap: 0;
   padding-inline: 0;
 }
+
+/* Responsive pass (step 28): nav items are at least 44px (2.75rem) on
+   touch; the collapsed rail items get it too, and the icon stays centered. */
+@media (pointer: coarse) {
+  .item {
+    min-height: 2.75rem;
+  }
+}
