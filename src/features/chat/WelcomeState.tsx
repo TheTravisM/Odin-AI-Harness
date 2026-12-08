@@ -85,6 +85,9 @@ export function WelcomeState() {
   }
   return (
     <div className={styles.welcome}>
+      {/* Step 27: the ambient Norse touch — a slow aurora glow drifting
+          behind the column. aria-hidden decoration; CSS owns the look. */}
+      <span aria-hidden="true" className={styles.aurora} />
       <Logo size="lg" />
       <h2 className={styles.welcomeHeading}>
         Welcome to <span className={styles.welcomeBrand}>Odin</span>

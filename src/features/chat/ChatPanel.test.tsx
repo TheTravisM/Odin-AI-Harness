@@ -99,7 +99,7 @@ function renderChatPanel(props: { threadId?: string } = {}) {
 
 describe('ChatPanel', () => {
   it('shows the welcome empty state and composer before the first message', async () => {
-    renderChatPanel()
+    const { container } = renderChatPanel()
     // Step 21: the thread list resolves asynchronously, so the empty state
     // appears a tick after mount instead of in the very first paint.
     await waitFor(() => {
@@ -128,6 +128,11 @@ describe('ChatPanel', () => {
     )
     expect(screen.getByRole('button', { name: 'Add attachment' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Send message' })).toBeInTheDocument()
+    // Step 27: the ambient aurora renders as hidden decoration behind the
+    // column — present, but invisible to the accessibility tree.
+    const aurora = container.querySelector(`.${styles.aurora}`)
+    expect(aurora).not.toBeNull()
+    expect(aurora).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('sends the Write Code chip through the code scenario', async () => {

@@ -74,6 +74,9 @@
     *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
+      /* Staggered entrances hold their from-state during the delay — under
+         reduced motion that delay is an invisible pause, so drop it too. */
+      animation-delay: 0s !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }

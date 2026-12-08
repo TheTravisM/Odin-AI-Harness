@@ -41,7 +41,7 @@ Next step = first unchecked box.
 - [x] [26 Approve or reject](26-approve-or-reject.md)
 
 ## Polish
-- [ ] [27 Motion polish](27-motion-polish.md)
+- [x] [27 Motion polish](27-motion-polish.md)
 - [ ] [28 Responsive pass](28-responsive-pass.md)
 
 ## Quality

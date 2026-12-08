@@ -16,11 +16,19 @@
   font-weight: 500;
   line-height: var(--leading-normal);
   cursor: pointer;
+  /* Motion polish (step 27): the same 1px hover lift the welcome chips
+     use — transform + shadow only, colors stay instant, per the rule in
+     this file's header and DESIGN.md's motion section. */
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .base:hover:enabled {
   border-color: var(--color-accent);
   color: var(--color-accent-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
 }
 
 .base:focus-visible {
