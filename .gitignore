@@ -37,6 +37,12 @@ coverage
 *.sln
 *.sw?
 
+# Playwright (step 30)
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
 # Windows OS files
 Thumbs.db
 ehthumbs.db

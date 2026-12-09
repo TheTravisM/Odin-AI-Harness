@@ -46,7 +46,7 @@ Next step = first unchecked box.
 
 ## Quality
 - [x] [29 Accessibility pass](29-accessibility-pass.md)
-- [ ] [30 End-to-end tests](30-end-to-end-tests.md)
+- [x] [30 End-to-end tests](30-end-to-end-tests.md)
 - [ ] [31 Performance](31-performance.md)
 
 ## Real API
