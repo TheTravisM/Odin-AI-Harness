@@ -45,7 +45,7 @@ Next step = first unchecked box.
 - [x] [28 Responsive pass](28-responsive-pass.md)
 
 ## Quality
-- [ ] [29 Accessibility pass](29-accessibility-pass.md)
+- [x] [29 Accessibility pass](29-accessibility-pass.md)
 - [ ] [30 End-to-end tests](30-end-to-end-tests.md)
 - [ ] [31 Performance](31-performance.md)
 

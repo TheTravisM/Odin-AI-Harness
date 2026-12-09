@@ -85,7 +85,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
-  min-height: 100%;
+  /*min-height: 100%;*/
   padding: var(--space-lg) var(--space-md);
   text-align: center;
   /* One-shot entrance on mount, in the same language as the message rows
@@ -734,8 +734,10 @@
 }
 
 /* DESIGN.md: the send button uses --color-accent-fill. Its glyph is a
-   graphic, so the 3:1 non-text contrast bar applies: --color-surface text
-   passes on the fill in both schemes. */
+   graphic, so the 3:1 non-text contrast bar applies: --color-surface on the
+   fill measures 3.48:1 in light and 7.21:1 in dark (asserted in
+   tokens.test.ts; the step 29 pass darkened the light fill from 65.2%,
+   which only managed 2.83:1). */
 .send,
 .stop {
   background: var(--color-accent-fill);
@@ -1227,4 +1229,21 @@
   .partialContinue {
     min-height: 2.75rem;
   }
+}
+
+/* Step 29: visually hidden but kept in the accessibility tree — the run
+   live region's text changes must be announced, so it is clipped to a
+   single pixel instead of removed (display:none would hide it from
+   screen readers too). */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

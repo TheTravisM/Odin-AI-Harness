@@ -171,6 +171,7 @@ function App() {
                 label="Toggle sidebar"
                 aria-controls="sidebar"
                 aria-expanded={!collapsed}
+                aria-keyshortcuts="Control+b"
                 title="Toggle sidebar (Ctrl+B or Cmd+B)"
                 onClick={toggleCollapsed}
               >

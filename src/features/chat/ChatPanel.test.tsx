@@ -591,6 +591,76 @@ describe('ChatPanel', () => {
     ).not.toBeInTheDocument()
   })
 
+  // Step 29: the run live region speaks once per run — when a reply
+  // finishes, stops, or fails — and stays silent otherwise. The typing
+  // indicator (also a status role) covers the start, so these tests query
+  // the region's text instead of its role while a run is in flight.
+  it('keeps the run live region silent before any run', async () => {
+    renderChatPanel()
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: 'Welcome to Odin' }),
+      ).toBeInTheDocument()
+    })
+    // With no run in flight the only status role in the tree is the live
+    // region itself — an <output>, which carries the role implicitly:
+    // mounted, polite, and saying nothing.
+    const region = screen.getByRole('status')
+    expect(region).toHaveAttribute('aria-live', 'polite')
+    expect(region).toBeEmptyDOMElement()
+  })
+
+  it('announces a finished reply through the live region', async () => {
+    renderChatPanel()
+    await sendAndWaitForReply('hello')
+    expect(
+      await screen.findByText('Odin finished replying'),
+    ).toBeInTheDocument()
+  })
+
+  it('announces a stopped reply through the live region', async () => {
+    renderChatPanel()
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'wait' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    await screen.findByRole('status', { name: 'Odin is typing' })
+    fireEvent.click(screen.getByRole('button', { name: 'Stop generating' }))
+    expect(
+      await screen.findByText('Odin stopped replying'),
+    ).toBeInTheDocument()
+  })
+
+  it('announces a failed reply through the live region', async () => {
+    renderChatPanel()
+    await sendAndWaitForReply('error')
+    expect(
+      await screen.findByText('Odin failed to reply'),
+    ).toBeInTheDocument()
+  })
+
+  it('clears the announcement when a new run starts and speaks the next finish', async () => {
+    renderChatPanel()
+    await sendAndWaitForReply('hello')
+    // findByText matches the live region itself — the <output> whose only
+    // content is the announcement text.
+    const announcer = await screen.findByText('Odin finished replying')
+    // A second run re-arms the announcement: `wait` streams slowly enough
+    // to observe the in-flight state. runStart must have emptied the
+    // region, so this finish is a fresh live change to speak.
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'wait' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    await screen.findByRole('status', { name: 'Odin is typing' })
+    expect(announcer).toBeEmptyDOMElement()
+    fireEvent.click(screen.getByRole('button', { name: 'Stop generating' }))
+    expect(
+      await screen.findByText('Odin stopped replying'),
+    ).toBeInTheDocument()
+    expect(announcer).toHaveTextContent('Odin stopped replying')
+  })
+
   it('focuses the composer when a run starts', async () => {
     renderChatPanel()
     const input = screen.getByRole('textbox', { name: 'Message' })

@@ -69,6 +69,7 @@ function ThreadListItemRow({
         className={styles.itemStar}
         label={starLabel}
         title={isMain ? `${starLabel} (Ctrl+D or Cmd+D)` : starLabel}
+        aria-keyshortcuts={isMain ? 'Control+d' : undefined}
         aria-pressed={starred}
         disabled={remoteId === undefined}
         onClick={() => {

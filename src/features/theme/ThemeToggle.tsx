@@ -37,6 +37,7 @@ export default function ThemeToggle() {
         type="button"
         className={styles.toggle}
         aria-label={`Theme: ${theme}`}
+        aria-keyshortcuts="Control+j"
         title="Change theme (Ctrl+J or Cmd+J)"
       >
         <Icon aria-hidden="true" size={18} />

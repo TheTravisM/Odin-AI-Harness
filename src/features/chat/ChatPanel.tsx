@@ -14,6 +14,7 @@ import {
   MessagePrimitive,
   ThreadPrimitive,
   useAui,
+  useAuiEvent,
   useAuiState,
 } from '@assistant-ui/react'
 import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown'
@@ -306,6 +307,42 @@ export function TypingIndicator() {
   )
 }
 
+// Step 29: the finish side of the run announcement. TypingIndicator (an
+// implicit role=status) already speaks when a reply starts, and a failed
+// reply also lands in the error notice's role=alert, so this persistent
+// live region only speaks when a reply finishes or is stopped — once per
+// run, never per token. The end text comes from a primitive selector, which
+// useAuiState compares with Object.is, so streaming tokens do not re-render
+// it. The runtime's runStart/runEnd events drive the flag — they are the
+// only things that can arm an announcement, so opening a saved thread
+// (which fires `initialize`, not `runStart`) stays silent, and the next
+// run start clears old text so each finish is a fresh change to speak.
+function RunAnnouncer() {
+  const endText = useAuiState((s) => {
+    const last = s.thread.messages.at(-1)
+    if (!last || last.role !== 'assistant') return null
+    switch (last.status.type) {
+      case 'complete':
+        return 'Odin finished replying'
+      case 'incomplete':
+        return last.status.reason === 'cancelled'
+          ? 'Odin stopped replying'
+          : 'Odin failed to reply'
+      default:
+        return null
+    }
+  })
+  const [runEnded, setRunEnded] = useState(false)
+  useAuiEvent('thread.runStart', () => setRunEnded(false))
+  useAuiEvent('thread.runEnd', () => setRunEnded(true))
+
+  return (
+    <output className={styles.srOnly} aria-live="polite">
+      {runEnded ? endText : null}
+    </output>
+  )
+}
+
 // Step 20: a failed reply (the `error` scenario) ends in an incomplete/error
 // status. ErrorPrimitive.Root is gated behind AuiIf because it always renders
 // a div — without the gate every assistant bubble would carry an empty alert.
@@ -513,6 +550,9 @@ export function ChatPanel() {
           </ComposerPrimitive.AttachmentDropzone>
         </ComposerPrimitive.Root>
       </ThreadPrimitive.Root>
+      {/* Step 29: the run live region — off-screen, but mounted for the
+          whole session so its updates are always announced. */}
+      <RunAnnouncer />
     </div>
   )
 }

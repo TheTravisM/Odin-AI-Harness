@@ -18,7 +18,13 @@
     --color-divider: light-dark(oklch(87.5% 0.014 196.9), oklch(35% 0.026 200));
     --color-accent: light-dark(oklch(63.1% 0.099 175.9), oklch(72% 0.11 170));
     --color-accent-strong: light-dark(oklch(55.3% 0.092 175.6), oklch(78% 0.115 170));
-    --color-accent-fill: light-dark(oklch(65.2% 0.115 167.7), oklch(70% 0.12 168));
+    /* Send/stop button fill. Its glyph is --color-surface, a graphic under
+       WCAG 1.4.11, so the pair must hold 3:1. The light value was sampled at
+       65.2% but that only measured 2.83:1, so the step 29 accessibility pass
+       darkened it to 60% (3.48:1); DESIGN.md allows darkening sampled colors
+       to meet contrast bars, as it did for muted/placeholder. Asserted in
+       tokens.test.ts. */
+    --color-accent-fill: light-dark(oklch(60% 0.115 167.7), oklch(70% 0.12 168));
     --color-accent-soft: light-dark(oklch(90.6% 0.035 183), oklch(28% 0.045 175));
     --color-on-accent-soft: light-dark(oklch(39.6% 0.072 173.1), oklch(86% 0.09 170));
     --color-text: light-dark(oklch(45.3% 0.04 215.1), oklch(91% 0.015 215));
