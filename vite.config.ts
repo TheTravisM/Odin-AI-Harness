@@ -7,6 +7,12 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // Step 31 follow-up: emit source maps for the production build so stack
+  // traces from the deployed bundle can be triaged. Browsers only fetch
+  // them with devtools open, so users never pay for the bytes.
+  build: {
+    sourcemap: true,
+  },
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',

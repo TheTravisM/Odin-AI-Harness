@@ -1,8 +1,9 @@
 import {
+  Suspense,
+  lazy,
   useEffect,
   useRef,
   useState,
-  type ComponentPropsWithoutRef,
   type RefObject,
 } from 'react'
 import {
@@ -17,8 +18,6 @@ import {
   useAuiEvent,
   useAuiState,
 } from '@assistant-ui/react'
-import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown'
-import remarkGfm from 'remark-gfm'
 import {
   ArrowDown,
   Check,
@@ -34,7 +33,6 @@ import {
   X,
 } from 'lucide-react'
 import { Logo } from '../../components/brand/Logo'
-import { CodeBlockHeader, CodeBlockHighlighter } from './CodeBlock'
 import { ToolCallTrace } from './ToolCallTrace'
 import { WelcomeState } from './WelcomeState'
 import styles from './ChatPanel.module.css'
@@ -43,48 +41,23 @@ function AttachmentChip({ name }: { name: string }) {
   return <span className={styles.attachmentChip}>{name}</span>
 }
 
-// Markdown (step 17): assistant replies render as GitHub-flavored markdown.
-// Raw HTML stays unparsed on purpose — react-markdown escapes it, which is
-// what the step doc asks for. URLs go through react-markdown's default
-// sanitizer, and links additionally open in a new tab with noopener.
-function MarkdownLink({ children, ...rest }: ComponentPropsWithoutRef<'a'>) {
-  return (
-    <a {...rest} target="_blank" rel="noopener noreferrer">
-      {children}
-    </a>
-  )
-}
+// Step 31: the markdown stack (react-markdown + remark-gfm) is the heaviest
+// piece a fresh thread never needs — no assistant text exists until the
+// first reply — so it lives in Markdown.tsx and loads on demand. The first
+// text token mounts it; the empty fallback keeps the bubble's chrome
+// mounted while the chunk arrives (a fraction of a second locally, a
+// moment on slow connections). Markdown.tsx carries the link/table
+// overrides and the step-18 code-block slots alongside the renderer.
+const loadMarkdownChunk = () =>
+  import('./Markdown').then((m) => ({ default: m.Markdown }))
 
-// Wide tables scroll inside their own box instead of stretching the bubble.
-function MarkdownTable({
-  children,
-  ...rest
-}: ComponentPropsWithoutRef<'table'>) {
-  return (
-    <div className={styles.tableScroll}>
-      <table {...rest}>{children}</table>
-    </div>
-  )
-}
+const MarkdownChunk = lazy(loadMarkdownChunk)
 
-// Module-level identities keep the markdown renderer's memo comparisons happy.
-// Code blocks (step 18): the header slot adds the language label and copy
-// button; the highlighter slot lazy-loads react-shiki (own chunk).
-const remarkPlugins = [remarkGfm]
-const markdownComponents = {
-  a: MarkdownLink,
-  table: MarkdownTable,
-  SyntaxHighlighter: CodeBlockHighlighter,
-  CodeHeader: CodeBlockHeader,
-}
-
-function Markdown() {
+function AssistantText() {
   return (
-    <MarkdownTextPrimitive
-      className={styles.markdown}
-      remarkPlugins={remarkPlugins}
-      components={markdownComponents}
-    />
+    <Suspense fallback={null}>
+      <MarkdownChunk />
+    </Suspense>
   )
 }
 
@@ -92,7 +65,7 @@ function Markdown() {
 // Text renders markdown; tool-call parts route to the step-25 trace card
 // through the `tools.Override` slot — one card for every tool name.
 const assistantPartComponents = {
-  Text: Markdown,
+  Text: AssistantText,
   tools: { Override: ToolCallTrace },
 }
 
@@ -464,6 +437,17 @@ function FocusComposerOnRun({ inputRef }: { inputRef: RefObject<HTMLTextAreaElem
 // conversation UI against the runtime context.
 export function ChatPanel() {
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  // Step 31 follow-up: focusing the composer is a strong signal that a
+  // reply is coming, so start the markdown chunk download there — by the
+  // first token the chunk is (usually) already cached and never suspends.
+  const markdownWarmed = useRef(false)
+  const warmMarkdownChunk = () => {
+    if (markdownWarmed.current) return
+    markdownWarmed.current = true
+    // If the warm-up request fails, lazy() surfaces the same failure when
+    // the first reply mounts; nothing extra to report here.
+    loadMarkdownChunk().catch(() => undefined)
+  }
 
   return (
     <div className={styles.panel}>
@@ -528,6 +512,7 @@ export function ChatPanel() {
               className={styles.input}
               aria-label="Message"
               placeholder="Type your message..."
+              onFocus={warmMarkdownChunk}
             />
             <AuiIf condition={(s) => !s.thread.isRunning}>
               <ComposerPrimitive.Send
