@@ -68,6 +68,16 @@ describe('App', () => {
     expect(screen.getByText('Mock mode')).toBeInTheDocument()
   })
 
+  it('names the live API adapter in the status line when VITE_USE_MOCK=false', () => {
+    vi.stubEnv('VITE_USE_MOCK', 'false')
+    try {
+      render(<App />)
+      expect(screen.getByText('Live API')).toBeInTheDocument()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   it('mounts the scenery layers behind the shell content', () => {
     const { container } = render(<App />)
     // Two decorative svg layers: mountains in main, pines in the nav column.

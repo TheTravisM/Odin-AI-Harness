@@ -4,6 +4,17 @@ import react from '@vitejs/plugin-react'
 import { configDefaults } from 'vitest/config'
 import { defineConfig } from 'vite'
 
+// Step 32 (suggestion pass): forward /api to a locally running `vercel dev`
+// (default port 3000) so VITE_USE_MOCK=false can be exercised in dev and
+// preview. Only the real adapter calls /api, so the mock path is unaffected
+// when no Vercel server is listening. API_PROXY_TARGET overrides the target.
+const apiProxy = {
+  '/api': {
+    target: process.env.API_PROXY_TARGET ?? 'http://localhost:3000',
+    changeOrigin: true,
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
@@ -13,6 +24,8 @@ export default defineConfig({
   build: {
     sourcemap: true,
   },
+  server: { proxy: apiProxy },
+  preview: { proxy: apiProxy },
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',

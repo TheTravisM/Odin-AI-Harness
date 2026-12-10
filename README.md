@@ -23,6 +23,22 @@ npm run check
 
 Runs typecheck (`tsc -b`), lint (`oxlint --deny-warnings`), tests (Vitest + Testing Library), and a production build. Every change must pass this before it is committed.
 
+## Real API (optional)
+
+The app ships with a deterministic mock adapter. To point it at an
+OpenAI-compatible provider instead:
+
+1. Copy `.env.example` to `.env.local` and fill in `LLM_BASE_URL`,
+   `LLM_API_KEY`, and `LLM_MODEL`. These are read server-side by
+   `api/chat.ts` only — never give them a `VITE_` prefix, or Vite would
+   bake them into the public bundle.
+2. Set `VITE_USE_MOCK=false` in the deploy environment (the app defaults
+   to the mock adapter when the flag is unset or anything but `false`).
+3. Locally, run `vercel dev` (serves `api/` on port 3000) beside
+   `npm run dev`; Vite proxies `/api` to it, and `API_PROXY_TARGET`
+   overrides that target. A plain `vite build` has no backend — the real
+   path needs Vercel (or any host that runs `api/chat.ts`).
+
 ## Scripts
 
 | Command         | Purpose                                  |

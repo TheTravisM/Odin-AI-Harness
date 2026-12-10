@@ -158,7 +158,9 @@ function App() {
             </aside>
             <div className={styles.status}>
               <span className={styles.statusDot} aria-hidden="true" />
-              <span className={styles.statusText}>Mock mode</span>
+              <span className={styles.statusText}>
+                {import.meta.env.VITE_USE_MOCK === 'false' ? 'Live API' : 'Mock mode'}
+              </span>
             </div>
           </motion.div>
           <main id="main-content" className={styles.main}>
