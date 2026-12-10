@@ -50,7 +50,7 @@ Next step = first unchecked box.
 - [x] [31 Performance](31-performance.md)
 
 ## Real API
-- [ ] [32 API route and adapter](32-api-route-and-adapter.md)
+- [x] [32 API route and adapter](32-api-route-and-adapter.md)
 
 ## Ship
 - [ ] [33 Deploy to Vercel](33-deploy-to-vercel.md)
