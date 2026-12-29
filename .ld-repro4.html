@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head>
+<script>
+  // Anti-flash, pre-paint, before any stylesheet: saved theme = dark.
+  document.documentElement.style.colorScheme = 'dark';
+</script>
+<style>
+  @layer tokens {
+    :root {
+      color-scheme: light dark;
+      --probe: light-dark(oklch(96.8% 0.003 197.1), oklch(17.5% 0.019 215));
+    }
+  }
+  .nav { background: var(--probe); }
+</style>
+</head>
+<body>
+<div class="nav" id="nav"></div>
+<script>
+  const out = (label) => {
+    console.log(label, '| inline:', document.documentElement.style.colorScheme || '(none)',
+      '| computed:', getComputedStyle(document.documentElement).colorScheme,
+      '| nav bg:', getComputedStyle(document.getElementById('nav')).backgroundColor);
+  };
+  out('after paint, anti-flash inline dark');
+  // Mount effect, pre-rehydration: theme = system -> remove inline.
+  document.documentElement.style.removeProperty('color-scheme');
+  out('after effect system (removeProperty)');
+  // Rehydration: theme = dark -> set inline synchronously.
+  document.documentElement.style.colorScheme = 'dark';
+  out('after rehydration dark (synchronous set)');
+</script>
+</body>
+</html>

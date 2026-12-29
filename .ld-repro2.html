@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  :root { color-scheme: light dark; --probe: light-dark(oklch(96.8% 0.003 197.1), oklch(17.5% 0.019 215)); }
+  html.theme-dark { color-scheme: dark; }
+  html.theme-light { color-scheme: light; }
+  body { background: var(--probe); margin: 0; }
+</style>
+<script>
+  // Pre-paint, like the anti-flash script: force dark via class.
+  document.documentElement.classList.add('theme-dark');
+</script>
+</head>
+<body>
+<script>
+  const out = (label) => {
+    const cs = getComputedStyle(document.documentElement);
+    console.log(label, '| color-scheme:', cs.colorScheme, '| body bg:', getComputedStyle(document.body).backgroundColor);
+  };
+  out('pre-paint class theme-dark (OS light)');
+  document.documentElement.classList.remove('theme-dark');
+  document.documentElement.classList.add('theme-light');
+  out('switched to class theme-light');
+  document.documentElement.classList.remove('theme-light');
+  document.documentElement.style.colorScheme = 'dark';
+  out('inline color-scheme=dark');
+</script>
+</body>
+</html>

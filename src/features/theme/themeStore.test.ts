@@ -51,13 +51,10 @@ describe('applyTheme', () => {
     expect(document.documentElement.style.getPropertyValue('color-scheme')).toBe('')
   })
 
-  it('tags the view transition with the theme type when the API is available', () => {
-    const startViewTransition = vi.fn<(options?: StartViewTransitionOptions) => ViewTransition>(
-      (options) => {
-        options?.update?.()
-        return {} as ViewTransition
-      },
-    )
+  it('applies synchronously even when the View Transitions API exists', () => {
+    // Chrome drops color-scheme changes made inside a startViewTransition
+    // update callback, so applyTheme must not route through it.
+    const startViewTransition = vi.fn<() => void>()
     Object.defineProperty(document, 'startViewTransition', {
       value: startViewTransition,
       configurable: true,
@@ -65,10 +62,7 @@ describe('applyTheme', () => {
     })
     try {
       applyTheme('dark')
-      expect(startViewTransition).toHaveBeenCalledWith({
-        update: expect.any(Function),
-        types: ['theme'],
-      })
+      expect(startViewTransition).not.toHaveBeenCalled()
       expect(document.documentElement.style.colorScheme).toBe('dark')
     } finally {
       Reflect.deleteProperty(document, 'startViewTransition')

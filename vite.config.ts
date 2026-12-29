@@ -18,12 +18,19 @@ const apiProxy = {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  build: {
+    sourcemap: true,
+    // Empty cssTarget: Vite's default targets make LightningCSS rewrite
+    // light-dark() into a @media (prefers-color-scheme) polyfill, so the
+    // tokens follow the OS instead of the app theme's color-scheme. The app
+    // already requires modern browsers (container queries, dvh, oklch), so
+    // leave every feature native. (css.lightningcss.targets is overridden
+    // by this in build, so it cannot be used for this.)
+    cssTarget: '',
+  },
   // Step 31 follow-up: emit source maps for the production build so stack
   // traces from the deployed bundle can be triaged. Browsers only fetch
   // them with devtools open, so users never pay for the bytes.
-  build: {
-    sourcemap: true,
-  },
   server: { proxy: apiProxy },
   preview: { proxy: apiProxy },
   test: {

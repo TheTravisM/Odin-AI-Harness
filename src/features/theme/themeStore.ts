@@ -27,20 +27,17 @@ export const useThemeStore = create<ThemeState>()(
 )
 
 export function applyTheme(theme: Theme): void {
-  const update = () => {
-    if (theme === 'system') {
-      // tokens.css sets `color-scheme: light dark` on :root, so with no
-      // inline override the OS preference decides for the system theme.
-      document.documentElement.style.removeProperty('color-scheme')
-    } else {
-      document.documentElement.style.colorScheme = theme
-    }
-  }
-  if (typeof document.startViewTransition === 'function') {
-    // The "theme" type lets future CSS target scheme swaps distinctly
-    // from navigation transitions.
-    document.startViewTransition({ update, types: ['theme'] })
+  // Apply synchronously, never inside a view transition: Chrome drops
+  // `color-scheme` changes made in a startViewTransition update callback,
+  // leaving the light-dark() tokens resolved against the OS preference
+  // while the panorama (React state) follows the app theme. The swap is
+  // instant instead of crossfaded, but the two mechanisms can no longer
+  // disagree.
+  if (theme === 'system') {
+    // tokens.css sets `color-scheme: light dark` on :root, so with no
+    // inline override the OS preference decides for the system theme.
+    document.documentElement.style.removeProperty('color-scheme')
   } else {
-    update()
+    document.documentElement.style.colorScheme = theme
   }
 }

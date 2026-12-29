@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  :root { color-scheme: light dark; --probe: light-dark(oklch(96.8% 0.003 197.1), oklch(17.5% 0.019 215)); }
+  body { background: var(--probe); }
+</style>
+</head>
+<body>
+<script>
+  const out = (label) => {
+    const cs = getComputedStyle(document.documentElement);
+    console.log(label, '| color-scheme:', cs.colorScheme, '| --probe:', cs.getPropertyValue('--probe').trim());
+  };
+  out('initial (OS light)');
+  document.documentElement.style.colorScheme = 'dark';
+  out('after inline color-scheme=dark');
+  document.documentElement.style.removeProperty('color-scheme');
+  out('after removing inline');
+  const style = document.createElement('style');
+  style.textContent = ':root { color-scheme: dark; }';
+  document.head.appendChild(style);
+  out('after stylesheet color-scheme: dark');
+</script>
+</body>
+</html>
