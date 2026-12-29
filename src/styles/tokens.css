@@ -47,7 +47,7 @@
     /* Decorative scenery silhouettes (mountains, pines). Low opacity and
        pointer-events: none, so text-contrast rules do not apply; the dark
        value dims the mist per DESIGN.md. */
-    --color-scenery: light-dark(oklch(76% 0.025 210), oklch(34% 0.03 210));
+    --color-scenery: light-dark(oklch(70% 0.045 175), oklch(36% 0.035 175));
 
     /* Spacing (4px base) */
     --space-2xs: 0.25rem;

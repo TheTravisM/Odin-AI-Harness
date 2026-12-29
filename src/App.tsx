@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { AssistantRuntimeProvider } from '@assistant-ui/react'
 import { PanelLeft } from 'lucide-react'
-import { MountainScenery, PineScenery } from './app/Scenery'
+import { PineScenery } from './app/Scenery'
 import { ChatPanel } from './features/chat/ChatPanel'
 import { Logo } from './components/brand/Logo'
 import { IconButton } from './components/ui/IconButton'
@@ -14,6 +14,7 @@ import { getSidebarCollapsedWidthPx, getSidebarWidthPx } from './features/sideba
 import { useSidebarStore } from './features/sidebar/sidebarStore'
 import ThemeToggle from './features/theme/ThemeToggle'
 import { applyTheme, useThemeStore } from './features/theme/themeStore'
+import { usePrefersDark } from './features/theme/usePrefersDark'
 import { useStarredStore } from './features/threads/starredStore'
 import { useOdinRuntime } from './features/threads/useOdinRuntime'
 import {
@@ -31,6 +32,11 @@ const MOBILE_QUERY =
 
 function App() {
   const theme = useThemeStore((state) => state.theme)
+  // Resolved scheme for the panorama's dark filter: an explicit theme wins,
+  // and only `system` follows the OS. (A prefers-color-scheme media query
+  // alone would darken the image even when the app theme is Light.)
+  const prefersDark = usePrefersDark()
+  const isDark = theme === 'dark' || (theme === 'system' && prefersDark)
   const collapsed = useSidebarStore((state) => state.collapsed)
   const toggleCollapsed = useSidebarStore((state) => state.toggleCollapsed)
   const toggleStarred = useStarredStore((state) => state.toggleStarred)
@@ -164,8 +170,14 @@ function App() {
             </div>
           </motion.div>
           <main id="main-content" className={styles.main}>
-            {/* Misty mountains behind the whole main area (DESIGN.md). */}
-            <MountainScenery />
+            {/* Misty mountain panorama behind the whole main area. */}
+            <img
+              className={`${styles.mainBackground}${isDark ? ` ${styles.mainBackgroundDark}` : ''}`}
+              src="/misty-mountain-panorama.png"
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+            />
             <div className={styles.mainTop}>
               <IconButton
                 variant="bordered"

@@ -1128,45 +1128,6 @@
   transform: scale(0.94);
 }
 
-/* One ambient Norse touch on the empty state: a slow aurora glow drifting
-   behind the welcome column. It is a real element (aria-hidden, asserted
-   in the tests) behind the content via isolation + z-index -1, the same
-   stacking trick the scenery layers use. The gradient stops stay low —
-   worst case accent-soft at 35% over the surface — so the heading and
-   subtitle keep their asserted contrast on the tinted mist. */
-.welcome {
-  position: relative;
-  isolation: isolate;
-}
-
-.aurora {
-  position: absolute;
-  inset: -10% -15%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      42% 52% at 28% 22%,
-      color-mix(in oklch, var(--color-accent-soft) 35%, transparent),
-      transparent 72%
-    ),
-    radial-gradient(
-      38% 48% at 76% 72%,
-      color-mix(in oklch, var(--color-accent-soft) 25%, transparent),
-      transparent 72%
-    );
-  animation: aurora-drift 48s ease-in-out infinite alternate;
-}
-
-@keyframes aurora-drift {
-  from {
-    transform: translate3d(-2%, -1%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(2%, 1%, 0) scale(1.05);
-  }
-}
-
 /* Suggestion pass after step 27: the chip rows ripple in — each chip
    replays message-in with a small per-child delay ("backwards" holds the
    from-state during the delay, so the row assembles left to right, and
