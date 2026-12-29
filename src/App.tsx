@@ -192,7 +192,7 @@ function App() {
                 srcSet="/misty-mountain-panorama-640.jpg 640w, /misty-mountain-panorama-1080.jpg 1080w, /misty-mountain-panorama-1672.jpg 1672w"
                 sizes="(max-width: 40rem) 100vw, calc(100vw - 17.5rem)"
                 width={1672}
-                height={941}
+                height={942}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
