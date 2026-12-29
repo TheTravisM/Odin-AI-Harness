@@ -2,6 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Preload the hero panorama (the above-the-fold background) before
+         anything else. AVIF only: browsers that do not support it skip the
+         preload and the <picture> in App.tsx falls back to WebP, then JPEG.
+         imagesizes mirrors the <source>/<img> sizes so the browser fetches
+         the same width the picture element would pick. -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      imagesrcset="/misty-mountain-panorama-640.avif 640w, /misty-mountain-panorama-1080.avif 1080w, /misty-mountain-panorama-1672.avif 1672w"
+      imagesizes="(max-width: 40rem) 100vw, calc(100vw - 17.5rem)"
+      fetchpriority="high"
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />

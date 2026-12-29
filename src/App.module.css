@@ -156,19 +156,24 @@
   overflow: hidden;
 }
 
-/* Full-bleed misty panorama behind the chat column. `cover` keeps the
-   peaks and corner trees in frame at any main-area aspect; the dark scheme
+/* Full-bleed misty panorama behind the chat column. The <picture> wrapper
+   carries the positioning; the <img> fills it with `cover` so the peaks and
+   corner trees stay in frame at any main-area aspect. The dark scheme
    darkens the light artwork so it reads as mist over the dark surface. */
 .mainBackground {
   position: absolute;
   inset: 0;
   z-index: -1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mainBackgroundImg {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
-  pointer-events: none;
-  user-select: none;
 }
 
 /* Dark scheme: darken the light artwork so it reads as mist over the dark

@@ -95,6 +95,29 @@ describe('App', () => {
     expect(fog?.querySelectorAll(`.${styles.fogLayer}`).length).toBe(2)
   })
 
+  it('serves the panorama as AVIF, then WebP, then JPEG via <picture>', () => {
+    const { container } = render(<App />)
+    const picture = container.querySelector('picture')
+    expect(picture).not.toBeNull()
+    const sources = picture?.querySelectorAll('source') ?? []
+    expect(sources.length).toBe(2)
+    expect(sources[0]).toHaveAttribute('type', 'image/avif')
+    expect(sources[0]?.getAttribute('srcset')).toContain(
+      '/misty-mountain-panorama-1672.avif 1672w',
+    )
+    expect(sources[1]).toHaveAttribute('type', 'image/webp')
+    expect(sources[1]?.getAttribute('srcset')).toContain(
+      '/misty-mountain-panorama-1672.webp 1672w',
+    )
+    const img = picture?.querySelector('img')
+    expect(img).toHaveAttribute('src', '/misty-mountain-panorama-1080.jpg')
+    expect(img?.getAttribute('srcset')).toContain(
+      '/misty-mountain-panorama-1672.jpg 1672w',
+    )
+    expect(img).toHaveAttribute('fetchpriority', 'high')
+    expect(img).toHaveAttribute('aria-hidden', 'true')
+  })
+
   it('reveals the thread list in the sidebar when History is selected', async () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'History' }))

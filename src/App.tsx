@@ -170,14 +170,36 @@ function App() {
             </div>
           </motion.div>
           <main id="main-content" className={styles.main}>
-            {/* Misty mountain panorama behind the whole main area. */}
-            <img
-              className={`${styles.mainBackground}${isDark ? ` ${styles.mainBackgroundDark}` : ''}`}
-              src="/misty-mountain-panorama.png"
-              alt=""
-              aria-hidden="true"
-              draggable={false}
-            />
+            {/* Misty mountain panorama behind the whole main area. AVIF
+                first, WebP second, JPEG as the universal fallback; the
+                browser picks the best format and the smallest width that
+                covers the main area (full viewport on phones, viewport
+                minus the 17.5rem sidebar on desktop). */}
+            <picture className={styles.mainBackground}>
+              <source
+                type="image/avif"
+                srcSet="/misty-mountain-panorama-640.avif 640w, /misty-mountain-panorama-1080.avif 1080w, /misty-mountain-panorama-1672.avif 1672w"
+                sizes="(max-width: 40rem) 100vw, calc(100vw - 17.5rem)"
+              />
+              <source
+                type="image/webp"
+                srcSet="/misty-mountain-panorama-640.webp 640w, /misty-mountain-panorama-1080.webp 1080w, /misty-mountain-panorama-1672.webp 1672w"
+                sizes="(max-width: 40rem) 100vw, calc(100vw - 17.5rem)"
+              />
+              <img
+                className={`${styles.mainBackgroundImg}${isDark ? ` ${styles.mainBackgroundDark}` : ''}`}
+                src="/misty-mountain-panorama-1080.jpg"
+                srcSet="/misty-mountain-panorama-640.jpg 640w, /misty-mountain-panorama-1080.jpg 1080w, /misty-mountain-panorama-1672.jpg 1672w"
+                sizes="(max-width: 40rem) 100vw, calc(100vw - 17.5rem)"
+                width={1672}
+                height={941}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                fetchPriority="high"
+                decoding="async"
+              />
+            </picture>
             {/* Slow drifting fog over the panorama (decorative, CSS-only). */}
             <div className={styles.mainFog} aria-hidden="true">
               <div className={`${styles.fogLayer} ${styles.fogLayerFar}`} />
