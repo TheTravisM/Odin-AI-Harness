@@ -154,26 +154,36 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  /* Backdrop for the top of main when the bottom-anchored panorama does not
+     reach it; sampled from the image's top edge so the seam is invisible. */
+  background: var(--color-main-bg);
 }
 
-/* Full-bleed misty panorama behind the chat column. The <picture> wrapper
-   carries the positioning; the <img> fills it with `cover` so the peaks and
-   corner trees stay in frame at any main-area aspect. The dark scheme
+/* Misty panorama behind the chat column, anchored to the bottom of main at
+   its natural 16:9 ratio: the <picture> spans main's full width and the
+   <img> takes 100% width with height auto, so the image is never cropped.
+   When main is taller than the image, the top shows .main's background,
+   sampled from the image's top edge so the two blend seamlessly. When main
+   is shorter, .main's overflow clips the image at the top. The dark scheme
    darkens the light artwork so it reads as mist over the dark surface. */
 .mainBackground {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: -1;
+  display: flex;
   pointer-events: none;
   user-select: none;
 }
 
 .mainBackgroundImg {
   display: block;
+  /* Flex-item safety: never let the intrinsic 1672px width push the image
+     past a narrower main. */
+  min-width: 0;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
+  height: auto;
 }
 
 /* Dark scheme: darken the light artwork so it reads as mist over the dark

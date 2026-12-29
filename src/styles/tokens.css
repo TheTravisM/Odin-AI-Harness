@@ -14,6 +14,12 @@
     --color-page: light-dark(oklch(95.5% 0.004 214.3), oklch(16.5% 0.018 215));
     --color-surface: light-dark(oklch(97.6% 0.003 264.5), oklch(19.5% 0.02 210));
     --color-sidebar: light-dark(oklch(96.8% 0.003 197.1), oklch(17.5% 0.019 215));
+    /* Main-area backdrop behind the panorama (App.module.css). The image
+       sits at the bottom at its natural 16:9 ratio, so when main is taller
+       than the image the top shows this color; it is sampled from the
+       panorama's top edge (light mean 248,253,253; dark-filtered mean
+       101,103,103) so the seam is invisible. */
+    --color-main-bg: light-dark(oklch(98.9% 0.004 236.5), oklch(51.6% 0.001 197.1));
     --color-border: light-dark(oklch(88.6% 0.009 214.3), oklch(31% 0.024 210));
     --color-divider: light-dark(oklch(87.5% 0.014 196.9), oklch(35% 0.026 200));
     --color-accent: light-dark(oklch(63.1% 0.099 175.9), oklch(72% 0.11 170));

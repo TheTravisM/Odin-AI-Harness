@@ -170,8 +170,9 @@ function App() {
             </div>
           </motion.div>
           <main id="main-content" className={styles.main}>
-            {/* Misty mountain panorama behind the whole main area. AVIF
-                first, WebP second, JPEG as the universal fallback; the
+            {/* Misty mountain panorama behind the chat column, anchored to
+                the bottom of main at its natural 16:9 ratio (App.module.css).
+                AVIF first, WebP second, JPEG as the universal fallback; the
                 browser picks the best format and the smallest width that
                 covers the main area (full viewport on phones, viewport
                 minus the 17.5rem sidebar on desktop). */}
