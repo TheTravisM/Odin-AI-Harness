@@ -53,7 +53,7 @@ Next step = first unchecked box.
 - [x] [32 API route and adapter](32-api-route-and-adapter.md)
 
 ## Ship
-- [ ] [33 Deploy to Vercel](33-deploy-to-vercel.md)
+- [x] [33 Deploy to Vercel](33-deploy-to-vercel.md)
 - [ ] [34 CI](34-ci.md)
 - [ ] [35 README and demo script](35-readme-and-demo-script.md)
 - [ ] [36 Final review](36-final-review.md)
