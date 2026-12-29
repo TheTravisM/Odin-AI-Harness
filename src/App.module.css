@@ -178,6 +178,91 @@
   filter: brightness(0.42) saturate(0.5) contrast(1.1);
 }
 
+/* Slow drifting fog over the panorama, pure CSS (no assets): two 200%-wide
+   layers whose mist pattern is painted once over the full layer width, with
+   every blob duplicated exactly one viewport-width (50% of the layer) over.
+   Translating -50% therefore loops seamlessly, and because each blob fades
+   to transparent well before the half-boundaries, no tile seam or layer
+   edge is ever visible. The far layer drifts slowly one way, the near
+   layer faster the other, and both breathe in opacity. Mist uses the
+   --color-fog-mist token, tuned to read as haze in both schemes.
+   z-index: -1 after the image paints above it but below the chat content;
+   pointer-events: none keeps it inert. Reduced motion freezes it via the
+   global rule in base.css. */
+.mainFog {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.fogLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  will-change: transform;
+}
+
+/* First half, then the same three blobs shifted +50% (one viewport). */
+.fogLayerFar {
+  background-image:
+    radial-gradient(22% 30% at 11% 36%, var(--color-fog-mist), transparent 65%),
+    radial-gradient(18% 24% at 28% 28%, var(--color-fog-mist), transparent 65%),
+    radial-gradient(20% 28% at 42% 40%, var(--color-fog-mist), transparent 65%),
+    radial-gradient(22% 30% at 61% 36%, var(--color-fog-mist), transparent 65%),
+    radial-gradient(18% 24% at 78% 28%, var(--color-fog-mist), transparent 65%),
+    radial-gradient(20% 28% at 92% 40%, var(--color-fog-mist), transparent 65%);
+  animation:
+    fog-drift 110s linear infinite reverse,
+    fog-breathe-far 38s ease-in-out infinite alternate;
+}
+
+.fogLayerNear {
+  background-image:
+    radial-gradient(24% 32% at 9% 74%, var(--color-fog-mist), transparent 65%),
+    radial-gradient(20% 26% at 26% 82%, var(--color-fog-mist), transparent 65%),
+    radial-gradient(22% 30% at 41% 68%, var(--color-fog-mist), transparent 65%),
+    radial-gradient(24% 32% at 59% 74%, var(--color-fog-mist), transparent 65%),
+    radial-gradient(20% 26% at 76% 82%, var(--color-fog-mist), transparent 65%),
+    radial-gradient(22% 30% at 91% 68%, var(--color-fog-mist), transparent 65%);
+  animation:
+    fog-drift 70s linear infinite,
+    fog-breathe-near 30s ease-in-out infinite alternate;
+}
+
+@keyframes fog-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes fog-breathe-far {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+
+@keyframes fog-breathe-near {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 0.65;
+  }
+}
+
 .chatColumn {
   display: flex;
   flex: 1;

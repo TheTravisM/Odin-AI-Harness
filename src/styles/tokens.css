@@ -26,6 +26,11 @@
        tokens.test.ts. */
     --color-accent-fill: light-dark(oklch(60% 0.115 167.7), oklch(70% 0.12 168));
     --color-accent-soft: light-dark(oklch(90.6% 0.035 183), oklch(28% 0.045 175));
+    /* Drifting fog over the panorama (App.module.css). Decorative only, so no
+       contrast bar applies; the light value sits below the near-white sky so
+       the haze reads over bright peaks, and the dark value sits well above
+       the darkened panorama so it reads as mist in both schemes. */
+    --color-fog-mist: light-dark(oklch(84% 0.04 182), oklch(76% 0.03 182));
     --color-on-accent-soft: light-dark(oklch(39.6% 0.072 173.1), oklch(86% 0.09 170));
     --color-text: light-dark(oklch(45.3% 0.04 215.1), oklch(91% 0.015 215));
     --color-text-muted: light-dark(oklch(51.7% 0.045 203.8), oklch(74% 0.028 205));

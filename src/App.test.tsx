@@ -8,6 +8,7 @@ import {
   within,
 } from '@testing-library/react'
 import App from './App'
+import styles from './App.module.css'
 import { getSidebarWidthPx } from './features/sidebar/sidebarWidth'
 import { SIDEBAR_STORAGE_KEY, useSidebarStore } from './features/sidebar/sidebarStore'
 import { useStarredStore } from './features/threads/starredStore'
@@ -84,6 +85,14 @@ describe('App', () => {
     const svgs = container.querySelectorAll('svg[aria-hidden="true"]')
     expect(svgs.length).toBeGreaterThanOrEqual(2)
     expect(document.getElementById('main-content')?.querySelector('svg')).not.toBeNull()
+  })
+
+  it('drifts CSS fog over the panorama behind the chat content', () => {
+    const { container } = render(<App />)
+    const fog = container.querySelector(`.${styles.mainFog}`)
+    expect(fog).not.toBeNull()
+    expect(fog).toHaveAttribute('aria-hidden', 'true')
+    expect(fog?.querySelectorAll(`.${styles.fogLayer}`).length).toBe(2)
   })
 
   it('reveals the thread list in the sidebar when History is selected', async () => {

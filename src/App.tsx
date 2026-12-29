@@ -178,6 +178,11 @@ function App() {
               aria-hidden="true"
               draggable={false}
             />
+            {/* Slow drifting fog over the panorama (decorative, CSS-only). */}
+            <div className={styles.mainFog} aria-hidden="true">
+              <div className={`${styles.fogLayer} ${styles.fogLayerFar}`} />
+              <div className={`${styles.fogLayer} ${styles.fogLayerNear}`} />
+            </div>
             <div className={styles.mainTop}>
               <IconButton
                 variant="bordered"
