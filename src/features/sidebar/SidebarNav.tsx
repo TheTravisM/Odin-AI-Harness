@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Tooltip as RadixTooltip } from 'radix-ui'
 import { History, Info, MessageCircle, Settings, Star } from 'lucide-react'
 import { DiamondDivider } from '../../components/ui/DiamondDivider'
 import { Tooltip } from '../../components/ui/Tooltip'
@@ -48,37 +49,52 @@ export default function SidebarNav({ active, onSelect }: SidebarNavProps) {
     onSelect(id)
   }
 
+  const list = (
+    <ul className={styles.list}>
+      {ITEMS.map(({ id, label, Icon }) => {
+        const item = (
+          <button
+            type="button"
+            className={active === id ? `${styles.item} ${styles.itemActive}` : styles.item}
+            aria-current={active === id ? 'page' : undefined}
+            onClick={() => handleClick(id)}
+          >
+            <Icon aria-hidden="true" size={18} strokeWidth={1.5} />
+            <span className={styles.label}>{label}</span>
+            {id === 'saved' && savedCount > 0 && (
+              <span className={styles.countBadge} aria-hidden="true">
+                {savedCount}
+              </span>
+            )}
+          </button>
+        )
+        // The collapsed rail hides the labels visually, so the tooltip is
+        // the only visible name there; expanded, the label already shows.
+        return (
+          <li key={id}>
+            {collapsed ? (
+              <Tooltip label={label} withProvider={false}>
+                {item}
+              </Tooltip>
+            ) : (
+              item
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+
   return (
     <div className={styles.navBlock}>
       <DiamondDivider />
       <nav aria-label="Primary">
-        <ul className={styles.list}>
-          {ITEMS.map(({ id, label, Icon }) => {
-            const item = (
-              <button
-                type="button"
-                className={active === id ? `${styles.item} ${styles.itemActive}` : styles.item}
-                aria-current={active === id ? 'page' : undefined}
-                onClick={() => handleClick(id)}
-              >
-                <Icon aria-hidden="true" size={18} strokeWidth={1.5} />
-                <span className={styles.label}>{label}</span>
-                {id === 'saved' && savedCount > 0 && (
-                  <span className={styles.countBadge} aria-hidden="true">
-                    {savedCount}
-                  </span>
-                )}
-              </button>
-            )
-            // The collapsed rail hides the labels visually, so the tooltip is
-            // the only visible name there; expanded, the label already shows.
-            return (
-              <li key={id}>
-                {collapsed ? <Tooltip label={label}>{item}</Tooltip> : item}
-              </li>
-            )
-          })}
-        </ul>
+        {/* One shared Provider for the whole rail instead of one per item. */}
+        {collapsed ? (
+          <RadixTooltip.Provider delayDuration={300}>{list}</RadixTooltip.Provider>
+        ) : (
+          list
+        )}
       </nav>
       <DiamondDivider />
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />

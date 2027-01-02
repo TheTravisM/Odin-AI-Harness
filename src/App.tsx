@@ -46,14 +46,21 @@ function App() {
   // changes through onThreadIdChange (never for changes it did not make).
   // A URL can outlive its thread, so the id is only adopted when the stored
   // list still knows it — a stale id drops the param and starts a new chat.
+  // Read-only validation here: state initializers must not write to the
+  // URL. The stale-param cleanup runs in an effect below, after mount.
   const [threadId, setThreadId] = useState<string | undefined>(() => {
+    const fromUrl = readThreadIdFromUrl()
+    return fromUrl !== undefined && threadIdExists(fromUrl) ? fromUrl : undefined
+  })
+
+  // A URL can outlive its thread (deleted, storage cleared): drop the
+  // stale ?thread= param once, after mount, so the runtime starts fresh.
+  useEffect(() => {
     const fromUrl = readThreadIdFromUrl()
     if (fromUrl !== undefined && !threadIdExists(fromUrl)) {
       writeThreadIdToUrl(undefined)
-      return undefined
     }
-    return fromUrl
-  })
+  }, [])
   const handleThreadIdChange = useCallback((id: string | undefined) => {
     setThreadId(id)
     writeThreadIdToUrl(id)
@@ -107,6 +114,20 @@ function App() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey)) return
+      // Never hijack shortcuts while the user is typing (Ctrl+B/D are
+      // ordinary text-editing keys inside the composer), and ignore held
+      // keys so a repeat does not toggle the sidebar back and forth.
+      if (event.repeat) return
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement ||
+          target instanceof HTMLSelectElement ||
+          target.isContentEditable)
+      ) {
+        return
+      }
       const key = event.key.toLowerCase()
       if (key === 'b') {
         event.preventDefault()
@@ -124,9 +145,21 @@ function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [toggleCollapsed, threadId, toggleStarred])
 
+  // The panorama's `sizes` must match the sidebar width the browser is
+  // actually laying out against: the collapsed rail is 3rem, not the
+  // expanded 17.5rem, so a collapsed sidebar would otherwise fetch a
+  // larger image than the main area needs.
+  const panoramaSizes = collapsed
+    ? '(max-width: 40rem) 100vw, calc(100vw - 3rem)'
+    : '(max-width: 40rem) 100vw, calc(100vw - 17.5rem)'
+
   return (
     <div className={styles.page}>
-      <a className={styles.skipLink} href="#main-content">
+      <a
+        className={styles.skipLink}
+        href="#main-content"
+        onClick={() => document.getElementById('main-content')?.focus()}
+      >
         Skip to content
       </a>
       {/* Step 22: the runtime provider renders no DOM (context only), so
@@ -169,7 +202,7 @@ function App() {
               </span>
             </div>
           </motion.div>
-          <main id="main-content" className={styles.main}>
+          <main id="main-content" tabIndex={-1} className={styles.main}>
             {/* Misty mountain panorama behind the chat column, anchored to
                 the bottom of main at its natural 16:9 ratio (App.module.css).
                 AVIF first, WebP second, JPEG as the universal fallback; the
@@ -180,18 +213,18 @@ function App() {
               <source
                 type="image/avif"
                 srcSet="/misty-mountain-panorama-640.avif 640w, /misty-mountain-panorama-1080.avif 1080w, /misty-mountain-panorama-1672.avif 1672w"
-                sizes="(max-width: 40rem) 100vw, calc(100vw - 17.5rem)"
+                sizes={panoramaSizes}
               />
               <source
                 type="image/webp"
                 srcSet="/misty-mountain-panorama-640.webp 640w, /misty-mountain-panorama-1080.webp 1080w, /misty-mountain-panorama-1672.webp 1672w"
-                sizes="(max-width: 40rem) 100vw, calc(100vw - 17.5rem)"
+                sizes={panoramaSizes}
               />
               <img
                 className={`${styles.mainBackgroundImg}${isDark ? ` ${styles.mainBackgroundDark}` : ''}`}
                 src="/misty-mountain-panorama-1080.jpg"
                 srcSet="/misty-mountain-panorama-640.jpg 640w, /misty-mountain-panorama-1080.jpg 1080w, /misty-mountain-panorama-1672.jpg 1672w"
-                sizes="(max-width: 40rem) 100vw, calc(100vw - 17.5rem)"
+                sizes={panoramaSizes}
                 width={1672}
                 height={942}
                 alt=""

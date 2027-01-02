@@ -30,7 +30,19 @@ function toWireMessages(messages: readonly ThreadMessage[]) {
   }))
 }
 
-function parseDeltaFrame(data: string): string | undefined {
+type ParsedFrame =
+  | { kind: 'delta'; text: string }
+  | { kind: 'error'; message: string }
+  | undefined
+
+// An upstream error frame (OpenAI-compatible providers send
+// {"error": {"message": ...}} mid-stream) must surface as a run error —
+// ignoring it would render a truncated or empty reply as if it finished.
+const errorSchema = z.object({
+  error: z.object({ message: z.string() }),
+})
+
+function parseFrame(data: string): ParsedFrame {
   let json: unknown
   try {
     json = JSON.parse(data)
@@ -38,8 +50,29 @@ function parseDeltaFrame(data: string): string | undefined {
     // Heartbeats and comment frames are not JSON; skip them.
     return undefined
   }
+  const error = errorSchema.safeParse(json)
+  if (error.success) return { kind: 'error', message: error.data.error.message }
   const parsed = deltaSchema.safeParse(json)
-  return parsed.success ? parsed.data.choices?.[0]?.delta?.content : undefined
+  const text = parsed.success ? parsed.data.choices?.[0]?.delta?.content : undefined
+  return text === undefined ? undefined : { kind: 'delta', text }
+}
+
+// /api/chat answers errors as JSON { error }; prefer that message over the
+// bare status so the error notice reads like a sentence, not a code.
+async function readErrorMessage(response: Response): Promise<string> {
+  try {
+    const parsed: unknown = JSON.parse(await response.text())
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      typeof (parsed as { error?: unknown }).error === 'string'
+    ) {
+      return (parsed as { error: string }).error
+    }
+  } catch {
+    // Non-JSON error body: fall through to the status message.
+  }
+  return `Chat request failed with status ${response.status}.`
 }
 
 // AbortError is a DOMException in browsers but extends Error in Node, so
@@ -74,7 +107,7 @@ export function createApiAdapter(): ChatModelAdapter {
       }
 
       if (!response.ok) {
-        throw new Error(`Chat request failed with status ${response.status}.`)
+        throw new Error(await readErrorMessage(response))
       }
       if (!response.body) {
         throw new Error('Chat response had no body.')
@@ -85,11 +118,18 @@ export function createApiAdapter(): ChatModelAdapter {
         for await (const event of response.body
           .pipeThrough(new TextDecoderStream())
           .pipeThrough(new EventSourceParserStream())) {
-          if (event.data === '[DONE]') return
-          const delta = parseDeltaFrame(event.data)
-          if (!delta) continue
-          text += delta
+          if (event.data === '[DONE]') break
+          const frame = parseFrame(event.data)
+          if (!frame) continue
+          if (frame.kind === 'error') throw new Error(frame.message)
+          text += frame.text
           yield { content: [{ type: 'text', text }] }
+        }
+        // A stream that ends without a single token is a failure, not an
+        // empty answer — surface it so the error notice shows instead of a
+        // blank bubble.
+        if (text.trim() === '') {
+          throw new Error('The LLM returned an empty reply.')
         }
       } catch (error) {
         if (isAbort(error, abortSignal)) return

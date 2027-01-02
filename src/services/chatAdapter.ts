@@ -10,15 +10,17 @@ import { createMockAdapter } from './mockAdapter'
 // Step 32: VITE_USE_MOCK picks between the two at load time. Unset (the
 // default) keeps the mock, so the app runs with no environment variables
 // at all; VITE_USE_MOCK=false switches to the real /api/chat adapter.
-export const chatAdapter =
-  import.meta.env.VITE_USE_MOCK === 'false'
-    ? createApiAdapter()
-    : createMockAdapter()
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
+export const isLiveApi = !USE_MOCK
+
+export const chatAdapter = USE_MOCK ? createMockAdapter() : createApiAdapter()
 
 // Attachment support for the composer (step 14): images and text documents,
 // which also filters the paperclip's file picker and enables drag-and-drop.
-// The mock chat adapter ignores attachment content, so files never leave the
-// page. Step 32 may swap these for real upload adapters.
+// Attachments are mock-only: the real adapter is text-only (api/chat.ts
+// accepts plain text messages), so in live mode the runtime registers no
+// attachment adapter and ChatPanel hides the paperclip instead of letting
+// files be attached and then silently dropped.
 export const attachmentAdapter = new CompositeAttachmentAdapter([
   new SimpleImageAttachmentAdapter(),
   new SimpleTextAttachmentAdapter(),

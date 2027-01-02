@@ -31,6 +31,23 @@ describe('theme store', () => {
     await useThemeStore.persist.rehydrate()
     expect(useThemeStore.getState().theme).toBe('light')
   })
+
+  it('falls back to system when the persisted theme is not a known value', async () => {
+    useThemeStore.setState({ theme: 'system' })
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ state: { theme: 'neon' }, version: 0 }),
+    )
+    await useThemeStore.persist.rehydrate()
+    expect(useThemeStore.getState().theme).toBe('system')
+  })
+
+  it('ignores a persisted entry with no theme at all', async () => {
+    useThemeStore.setState({ theme: 'system' })
+    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ state: {}, version: 0 }))
+    await useThemeStore.persist.rehydrate()
+    expect(useThemeStore.getState().theme).toBe('system')
+  })
 })
 
 describe('applyTheme', () => {

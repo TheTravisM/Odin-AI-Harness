@@ -20,10 +20,21 @@ export default function ThemeToggle() {
   // Ctrl/Cmd+J opens the theme menu (replaces the old cycle shortcut).
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'j') {
-        event.preventDefault()
-        setOpen((value) => !value)
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'j') return
+      // Ctrl+J is a text-editing key inside the composer; never hijack it
+      // while the user is typing.
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement ||
+          target instanceof HTMLSelectElement ||
+          target.isContentEditable)
+      ) {
+        return
       }
+      event.preventDefault()
+      setOpen((value) => !value)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)

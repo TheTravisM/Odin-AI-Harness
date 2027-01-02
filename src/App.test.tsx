@@ -62,6 +62,9 @@ describe('App', () => {
     const skipLink = screen.getByRole('link', { name: 'Skip to content' })
     expect(skipLink).toHaveAttribute('href', '#main-content')
     expect(document.getElementById('main-content')).toBeInTheDocument()
+    // Activating the link moves focus, not just the scroll position.
+    fireEvent.click(skipLink)
+    expect(document.getElementById('main-content')).toHaveFocus()
   })
 
   it('shows the mock-mode status line in the sidebar', () => {

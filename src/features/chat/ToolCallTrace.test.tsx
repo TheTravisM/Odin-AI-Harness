@@ -137,6 +137,30 @@ describe('ToolCallTrace', () => {
     expect(props.addResult).toHaveBeenCalledWith({ approved: false })
   })
 
+  it('ignores Escape pressed while typing in a field', () => {
+    const props = partProps({ type: 'requires-action', reason: 'tool-calls' })
+    render(
+      <>
+        <ToolCallTrace {...props} />
+        <textarea aria-label="Composer" />
+      </>,
+    )
+    fireEvent.keyDown(screen.getByLabelText('Composer'), { key: 'Escape' })
+    expect(props.addResult).not.toHaveBeenCalled()
+  })
+
+  it('ignores Escape while a dialog is open', () => {
+    const props = partProps({ type: 'requires-action', reason: 'tool-calls' })
+    render(
+      <>
+        <ToolCallTrace {...props} />
+        <dialog open>Settings</dialog>
+      </>,
+    )
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(props.addResult).not.toHaveBeenCalled()
+  })
+
   it('ignores Escape in every state but awaiting approval', () => {
     const running = partProps({ type: 'running' })
     render(<ToolCallTrace {...running} />)

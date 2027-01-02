@@ -7,7 +7,7 @@ import {
   createLocalStorageAdapter,
   createSimpleTitleAdapter,
 } from '@assistant-ui/core/react'
-import { attachmentAdapter, chatAdapter } from '../../services/chatAdapter'
+import { USE_MOCK, attachmentAdapter, chatAdapter } from '../../services/chatAdapter'
 import { createThreadStorage } from '../../services/threadStorage'
 
 // Step 21: conversations persist to localStorage through the thread-list
@@ -44,7 +44,10 @@ export function useOdinRuntime(
   return useRemoteThreadListRuntime({
     runtimeHook: () =>
       useLocalRuntime(chatAdapter, {
-        adapters: { attachments: attachmentAdapter },
+        // Attachments are mock-only (see services/chatAdapter): the live
+        // adapter is text-only, so registering the adapter there would let
+        // files be attached and then silently dropped on send.
+        adapters: USE_MOCK ? { attachments: attachmentAdapter } : {},
         unstable_humanToolNames: ['erase_rune_stones'],
       }),
     adapter: listAdapter,

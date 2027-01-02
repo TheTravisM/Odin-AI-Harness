@@ -2,7 +2,7 @@
 
 # Odin AI
 
-A ChatGPT-style AI chat front-end with Norse styling. Built with Vite, React, and TypeScript as a static SPA — mock AI for now, real API later.
+A ChatGPT-style AI chat front-end with Norse styling. Built with Vite, React, and TypeScript as a static SPA. By default it runs on a deterministic mock adapter; setting `VITE_USE_MOCK=false` switches to a real OpenAI-compatible API through the server-side `api/chat.ts` function.
 
 ## Requirements
 
@@ -39,6 +39,15 @@ OpenAI-compatible provider instead:
    overrides that target. A plain `vite build` has no backend — the real
    path needs Vercel (or any host that runs `api/chat.ts`).
 
+The live path is deliberately token-capped for a public demo: `api/chat.ts`
+enforces 20 messages, 4,000 characters per message, 16,000 characters total,
+and 512 output tokens, injects its own system prompt (client-supplied system
+messages are stripped), and rate-limits per IP. Attachments and the
+tool-call/approve scenarios are mock-only — the live adapter is text-only,
+so the paperclip is hidden in live mode rather than dropping files silently.
+Set a spending limit on the provider as the real cost ceiling; the in-memory
+rate limit is per serverless instance and only blunts scripted loops.
+
 ## Scripts
 
 | Command         | Purpose                                  |
@@ -50,6 +59,7 @@ OpenAI-compatible provider instead:
 | `npm run lint`  | oxlint with `--deny-warnings`            |
 | `npm run test`  | Vitest run                               |
 | `npm run check` | All of the above, in order               |
+| `npm run e2e`   | Playwright end-to-end tests (two dev servers) |
 
 ## Conventions
 

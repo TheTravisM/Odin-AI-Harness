@@ -128,6 +128,57 @@ describe('createApiAdapter', () => {
     await expect(collectTexts(run)).rejects.toThrow(/status 500/)
   })
 
+  it('throws the upstream message when a stream carries an error frame', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        sseResponse([
+          deltaFrame('partial'),
+          `data: ${JSON.stringify({ error: { message: 'Upstream exploded.' } })}\n\n`,
+          'data: [DONE]\n\n',
+        ]),
+      ),
+    )
+
+    const controller = new AbortController()
+    const run = createApiAdapter().run(runOptions(controller.signal, [userMessage('Hi')])) as AsyncGenerator<
+      ChatModelRunResult,
+      void
+    >
+    await expect(collectTexts(run)).rejects.toThrow('Upstream exploded.')
+  })
+
+  it('surfaces the JSON error message from a non-ok response', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ error: 'The LLM is not configured.' }), { status: 503 }),
+      ),
+    )
+
+    const controller = new AbortController()
+    const run = createApiAdapter().run(runOptions(controller.signal, [userMessage('Hi')])) as AsyncGenerator<
+      ChatModelRunResult,
+      void
+    >
+    await expect(collectTexts(run)).rejects.toThrow('The LLM is not configured.')
+  })
+
+  it('throws when the stream ends without any text', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => sseResponse([': heartbeat\n\n', 'data: [DONE]\n\n'])),
+    )
+
+    const controller = new AbortController()
+    const run = createApiAdapter().run(runOptions(controller.signal, [userMessage('Hi')])) as AsyncGenerator<
+      ChatModelRunResult,
+      void
+    >
+    await expect(collectTexts(run)).rejects.toThrow('empty reply')
+  })
+
   it('ends quietly when the run is aborted mid-flight', async () => {
     const controller = new AbortController()
     vi.stubGlobal(

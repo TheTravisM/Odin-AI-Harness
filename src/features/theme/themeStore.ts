@@ -12,6 +12,12 @@ interface ThemeState {
   setTheme: (theme: Theme) => void
 }
 
+const THEMES: readonly Theme[] = ['system', 'light', 'dark']
+
+function isTheme(value: unknown): value is Theme {
+  return typeof value === 'string' && (THEMES as readonly string[]).includes(value)
+}
+
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
@@ -22,6 +28,17 @@ export const useThemeStore = create<ThemeState>()(
       name: THEME_STORAGE_KEY,
       version: 0,
       partialize: (state) => ({ theme: state.theme }),
+      // Persisted state is untrusted: a hand-edited or stale entry must not
+      // put an unknown value into the store (ThemeToggle indexes ICONS by
+      // theme, and applyTheme would set an invalid color-scheme). Anything
+      // that is not a known theme falls back to the current default.
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<ThemeState> | undefined
+        return {
+          ...currentState,
+          theme: persisted && isTheme(persisted.theme) ? persisted.theme : currentState.theme,
+        }
+      },
     },
   ),
 )
@@ -33,9 +50,10 @@ export function applyTheme(theme: Theme): void {
   // while the panorama (React state) follows the app theme. The swap is
   // instant instead of crossfaded, but the two mechanisms can no longer
   // disagree.
-  if (theme === 'system') {
-    // tokens.css sets `color-scheme: light dark` on :root, so with no
-    // inline override the OS preference decides for the system theme.
+  if (theme !== 'light' && theme !== 'dark') {
+    // 'system' (and any defensive fallback): tokens.css sets
+    // `color-scheme: light dark` on :root, so with no inline override the
+    // OS preference decides.
     document.documentElement.style.removeProperty('color-scheme')
   } else {
     document.documentElement.style.colorScheme = theme

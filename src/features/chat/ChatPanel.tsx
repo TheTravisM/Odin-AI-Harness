@@ -33,6 +33,7 @@ import {
   X,
 } from 'lucide-react'
 import { Logo } from '../../components/brand/Logo'
+import { isLiveApi } from '../../services/chatAdapter'
 import { ToolCallTrace } from './ToolCallTrace'
 import { WelcomeState } from './WelcomeState'
 import styles from './ChatPanel.module.css'
@@ -449,6 +450,40 @@ export function ChatPanel() {
     loadMarkdownChunk().catch(() => undefined)
   }
 
+  // The input and send/stop controls are shared; only the attachment
+  // affordance differs. Attachments are mock-only (the live adapter is
+  // text-only), so live mode renders a plain row instead of the dropzone
+  // and paperclip — files must not be attachable and then dropped.
+  const composerControls = (
+    <>
+      <ComposerPrimitive.Input
+        ref={inputRef}
+        className={styles.input}
+        aria-label="Message"
+        placeholder="Type your message..."
+        onFocus={warmMarkdownChunk}
+      />
+      <AuiIf condition={(s) => !s.thread.isRunning}>
+        <ComposerPrimitive.Send
+          className={styles.send}
+          aria-label="Send message"
+          title="Send message"
+        >
+          <Send aria-hidden="true" size={16} />
+        </ComposerPrimitive.Send>
+      </AuiIf>
+      <AuiIf condition={(s) => s.thread.isRunning}>
+        <ComposerPrimitive.Cancel
+          className={styles.stop}
+          aria-label="Stop generating"
+          title="Stop generating"
+        >
+          <Square aria-hidden="true" size={14} />
+        </ComposerPrimitive.Cancel>
+      </AuiIf>
+    </>
+  )
+
   return (
     <div className={styles.panel}>
       <ThreadPrimitive.Root className={styles.thread}>
@@ -498,41 +533,21 @@ export function ChatPanel() {
               left, input middle, round teal send button right. Enter sends
               and Shift+Enter adds a newline (the library's default).
               AttachmentDropzone highlights the pill and accepts files
-              dropped onto it while dragging. */}
-          <ComposerPrimitive.AttachmentDropzone className={styles.composerRow}>
-            <ComposerPrimitive.AddAttachment
-              className={styles.attach}
-              aria-label="Add attachment"
-              title="Add attachment"
-            >
-              <Paperclip aria-hidden="true" size={18} />
-            </ComposerPrimitive.AddAttachment>
-            <ComposerPrimitive.Input
-              ref={inputRef}
-              className={styles.input}
-              aria-label="Message"
-              placeholder="Type your message..."
-              onFocus={warmMarkdownChunk}
-            />
-            <AuiIf condition={(s) => !s.thread.isRunning}>
-              <ComposerPrimitive.Send
-                className={styles.send}
-                aria-label="Send message"
-                title="Send message"
+              dropped onto it while dragging (mock mode only). */}
+          {isLiveApi ? (
+            <div className={styles.composerRow}>{composerControls}</div>
+          ) : (
+            <ComposerPrimitive.AttachmentDropzone className={styles.composerRow}>
+              <ComposerPrimitive.AddAttachment
+                className={styles.attach}
+                aria-label="Add attachment"
+                title="Add attachment"
               >
-                <Send aria-hidden="true" size={16} />
-              </ComposerPrimitive.Send>
-            </AuiIf>
-            <AuiIf condition={(s) => s.thread.isRunning}>
-              <ComposerPrimitive.Cancel
-                className={styles.stop}
-                aria-label="Stop generating"
-                title="Stop generating"
-              >
-                <Square aria-hidden="true" size={14} />
-              </ComposerPrimitive.Cancel>
-            </AuiIf>
-          </ComposerPrimitive.AttachmentDropzone>
+                <Paperclip aria-hidden="true" size={18} />
+              </ComposerPrimitive.AddAttachment>
+              {composerControls}
+            </ComposerPrimitive.AttachmentDropzone>
+          )}
         </ComposerPrimitive.Root>
       </ThreadPrimitive.Root>
       {/* Step 29: the run live region — off-screen, but mounted for the

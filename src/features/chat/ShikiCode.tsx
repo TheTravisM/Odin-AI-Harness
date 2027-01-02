@@ -1,14 +1,15 @@
 import { useShikiHighlighter } from 'react-shiki/web'
-import type { ReactElement } from 'react'
 import type { SyntaxHighlighterProps } from '@assistant-ui/react-markdown'
 import { useThemeStore } from '../theme/themeStore'
 import { usePrefersDark } from '../theme/usePrefersDark'
+import { BoundedHighlightCache } from './highlightCache'
 
 // Shared by every code block in the thread: react-shiki keys cache entries
 // by language, theme and code, so identical snippets highlight once and
 // remounts (e.g. returning from the History/Saved placeholder views) paint
 // straight from the cache instead of re-running the async highlighter.
-const highlightCache = new Map<string, ReactElement>()
+// Bounded so a long session of distinct snippets cannot grow it forever.
+const highlightCache = new BoundedHighlightCache()
 
 // Resolved app scheme: the explicit choice wins; "system" follows the OS.
 function useResolvedDark(): boolean {

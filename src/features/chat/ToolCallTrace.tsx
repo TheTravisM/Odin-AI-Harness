@@ -40,6 +40,21 @@ export function ToolCallTrace({
     if (state !== 'awaiting' || decided) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
+      // Escape belongs to whatever the user is doing: typing in a field, or
+      // closing a dialog that happens to be open over the trace. Only a
+      // bare Escape with focus elsewhere rejects the call.
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement ||
+          target instanceof HTMLSelectElement ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      // Radix dialogs carry role="dialog"; a native <dialog> does not.
+      if (document.querySelector('[role="dialog"], dialog[open]')) return
       setDecided(true)
       addResult({ approved: false })
     }

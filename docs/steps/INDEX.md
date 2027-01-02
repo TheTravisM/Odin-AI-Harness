@@ -54,6 +54,6 @@ Next step = first unchecked box.
 
 ## Ship
 - [x] [33 Deploy to Vercel](33-deploy-to-vercel.md)
-- [ ] [34 CI](34-ci.md)
+- [x] [34 CI](34-ci.md)
 - [ ] [35 README and demo script](35-readme-and-demo-script.md)
 - [ ] [36 Final review](36-final-review.md)

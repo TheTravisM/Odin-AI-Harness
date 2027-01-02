@@ -43,6 +43,17 @@ export const useStarredStore = create<StarredState>()(
       name: STARRED_STORAGE_KEY,
       version: 0,
       partialize: (state) => ({ starred: state.starred }),
+      // Persisted state is untrusted: keep only string keys whose value is
+      // exactly `true`, so a malformed entry cannot poison the saved list.
+      merge: (persistedState, currentState) => {
+        const raw = (persistedState as Partial<StarredState> | undefined)?.starred
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return currentState
+        const starred: Record<string, true> = {}
+        for (const [key, value] of Object.entries(raw)) {
+          if (value === true) starred[key] = true
+        }
+        return { ...currentState, starred }
+      },
     },
   ),
 )
